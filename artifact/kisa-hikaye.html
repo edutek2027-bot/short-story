@@ -270,7 +270,7 @@ function renderFeed() {
     el.querySelector("small").textContent = `${story.scenes.length} sahne · ~${fmt(pl.total)}`;
     el.querySelector("canvas").onclick = () => pl.toggle();
     const recBtn = el.querySelector('[data-act="rec"]');
-    if (!caps.downloads || !window.MediaRecorder) recBtn.hidden = true;
+    if ((window.claude?.use && !caps.downloads) || !window.MediaRecorder) recBtn.hidden = true;
     el.querySelector(".side").onclick = async (e) => {
       const b = e.target.closest("button"); if (!b) return;
       if (b.dataset.act === "mute") { pl.muted = !pl.muted; b.textContent = pl.muted ? "🔇" : "🔊"; b.setAttribute("aria-label", pl.muted ? "Sesi aç" : "Sesi kapat"); if (pl.muted && speakingPlayer === pl) hush(); }
@@ -283,7 +283,9 @@ function renderFeed() {
         try {
           const blob = await pl.record();
           const ext = blob.type.includes("mp4") ? "mp4" : "webm";
-          await caps.downloads.save({ filename: `${(story.title || "hikaye").replace(/[^\p{L}\p{N} _-]/gu, "").trim() || "hikaye"}.${ext}`, data: blob });
+          const filename = `${(story.title || "hikaye").replace(/[^\p{L}\p{N} _-]/gu, "").trim() || "hikaye"}.${ext}`;
+          if (caps.downloads) await caps.downloads.save({ filename, data: blob });
+          else { const u = URL.createObjectURL(blob); Object.assign(document.createElement("a"), { href: u, download: filename }).click(); setTimeout(() => URL.revokeObjectURL(u), 5000); }
         } catch (err) { /* kullanıcı vazgeçtiyse sessiz geç */ }
         b.disabled = false; b.textContent = "⬇️";
       }
@@ -297,8 +299,29 @@ const composer = $("composer"), statusEl = $("status");
 $("newBtn").onclick = () => { players.forEach((p) => p.pause()); composer.hidden = false; $("story").focus(); };
 $("cancel").onclick = () => { composer.hidden = true; if (caps.dictation?.active()) caps.dictation.stop(); };
 
+// Claude dışında (ör. GitHub Pages): tarayıcının kendi konuşma tanıması
+const SR = window.SpeechRecognition || window.webkitSpeechRecognition;
+let recog = null;
+function browserMic() {
+  if (recog) { recog.stop(); return; }
+  recog = new SR(); recog.lang = "tr-TR"; recog.continuous = true; recog.interimResults = true;
+  recog.onresult = (e) => {
+    let interim = "";
+    for (let i = e.resultIndex; i < e.results.length; i++) {
+      const r = e.results[i];
+      if (r.isFinal) { const ta = $("story"); ta.value = (ta.value ? ta.value + " " : "") + r[0].transcript.trim(); }
+      else interim += r[0].transcript;
+    }
+    $("interim").textContent = interim;
+  };
+  recog.onend = () => { recog = null; $("mic").classList.remove("rec"); $("mic").textContent = "🎙️ Sesle anlat"; $("interim").textContent = ""; };
+  recog.onerror = (e) => { if (e.error === "not-allowed") { $("mic").hidden = true; statusEl.textContent = "Mikrofon izni yok, yazarak anlatabilirsin."; } };
+  recog.start(); $("mic").classList.add("rec"); $("mic").textContent = "⏹️ Durdur";
+}
+if (SR && !window.claude?.use) $("mic").hidden = false;
+
 $("mic").onclick = () => {
-  const d = caps.dictation; if (!d) return;
+  const d = caps.dictation; if (!d) { if (SR) browserMic(); return; }
   if (d.active()) { d.stop(); return; }
   d.start({ language: "tr" }).catch((e) => {
     if (e.code === "unavailable") d.start().catch(() => { $("mic").hidden = true; });

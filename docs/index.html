@@ -1,0 +1,428 @@
+<!doctype html>
+<html lang="tr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+</head>
+<body>
+<title>Kısa Hikâye</title>
+<meta name="claude:viewport-fit-sides" content="cover">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,600;12..96,800&family=Inter:wght@400;600&display=swap">
+<style>
+/* Layout: tam ekran dikey akış (shorts), alttan açılan anlatım paneli. Tek, bilinçli koyu görünüm. */
+:root {
+  --bg: #07070b; --panel: #15141c; --line: #2b2935; --fg: #f6f4fb; --muted: #a29fb2;
+  --accent: #ff4d6d; --hi: #ffe14d;
+  --display: "Bricolage Grotesque", "Arial Black", system-ui, sans-serif;
+  --body: "Inter", system-ui, -apple-system, "Segoe UI", sans-serif;
+  color-scheme: dark;
+}
+html, body { height: 100%; margin: 0; }
+[hidden] { display: none !important; }
+body { background: var(--bg); color: var(--fg); font-family: var(--body); overflow: hidden; }
+button { font: inherit; font-weight: 600; border: 0; border-radius: 999px; padding: 12px 20px;
+  background: var(--accent); color: #fff; cursor: pointer; }
+button.ghost { background: var(--line); color: var(--fg); }
+button:disabled { opacity: .5; cursor: progress; }
+button:focus-visible, textarea:focus-visible, select:focus-visible { outline: 2px solid var(--hi); outline-offset: 2px; }
+
+.feed { height: 100%; overflow-y: auto; scroll-snap-type: y mandatory; }
+.short { height: 100%; scroll-snap-align: start; position: relative; display: grid; place-items: center; }
+.stage { position: relative; height: 100%; width: min(100%, calc(100dvh * 9 / 16)); overflow: hidden; }
+.stage canvas { width: 100%; height: 100%; object-fit: cover; display: block; background: #111; cursor: pointer; }
+.play-hint { position: absolute; inset: 0; display: grid; place-items: center; pointer-events: none; transition: opacity .2s; }
+.play-hint span { width: 84px; height: 84px; border-radius: 50%; background: rgba(0,0,0,.45); display: grid;
+  place-items: center; font-size: 34px; padding-left: 6px; }
+.short.playing .play-hint { opacity: 0; }
+.meta { position: absolute; left: 16px; right: 84px; bottom: 96px; text-shadow: 0 1px 6px #000; pointer-events: none; }
+.meta h3 { margin: 0 0 4px; font: 800 20px/1.2 var(--display); text-wrap: balance; }
+.meta small { color: var(--muted); font-variant-numeric: tabular-nums; }
+.tag { display: inline-block; font-size: 11px; letter-spacing: .08em; text-transform: uppercase; background: var(--hi);
+  color: #111; border-radius: 6px; padding: 2px 6px; margin-right: 6px; vertical-align: 2px; }
+.side { position: absolute; right: max(10px, env(safe-area-inset-right, 0px)); bottom: 24px; display: flex; flex-direction: column; gap: 12px; }
+.side button { width: 50px; height: 50px; padding: 0; background: rgba(0,0,0,.5); font-size: 20px; }
+
+.fab { position: fixed; left: 50%; transform: translateX(-50%); bottom: calc(18px + env(safe-area-inset-bottom, 0px));
+  width: 60px; height: 60px; padding: 0; font-size: 30px; box-shadow: 0 6px 24px rgba(255,77,109,.45); z-index: 5; }
+
+.sheet { position: fixed; inset: 0; background: rgba(0,0,0,.6); display: flex; align-items: flex-end; z-index: 10; }
+.sheet-inner { background: var(--panel); width: 100%; max-width: 560px; margin: 0 auto; border-radius: 22px 22px 0 0;
+  padding-block: 20px calc(24px + env(safe-area-inset-bottom, 0px));
+  padding-left: max(16px, env(safe-area-inset-left, 0px)); padding-right: max(16px, env(safe-area-inset-right, 0px));
+  display: flex; flex-direction: column; gap: 12px; }
+.sheet h2 { margin: 0; font: 800 26px/1.1 var(--display); }
+.sheet p.hint { margin: 0; color: var(--muted); font-size: 13px; line-height: 1.5; }
+textarea { width: 100%; background: var(--bg); color: var(--fg); border: 1px solid var(--line); border-radius: 14px;
+  padding: 12px; font: 15px/1.5 var(--body); resize: vertical; }
+.interim { color: var(--muted); font-style: italic; font-size: 13px; min-height: 1em; margin: -6px 2px 0; }
+select { background: var(--bg); color: var(--fg); border: 1px solid var(--line); border-radius: 10px; padding: 8px; font: inherit; }
+.row { display: flex; gap: 10px; justify-content: space-between; align-items: center; flex-wrap: wrap; }
+.status { min-height: 1.3em; margin: 0; color: var(--muted); font-size: 14px; }
+#mic.rec { background: var(--accent); animation: pulse 1s infinite; }
+@keyframes pulse { 50% { opacity: .6; } }
+@media (prefers-reduced-motion: reduce) { #mic.rec { animation: none; } }
+</style>
+
+<main id="feed" class="feed" aria-label="Hikâye akışı"></main>
+
+<button id="newBtn" class="fab" type="button" aria-label="Yeni hikâye anlat">＋</button>
+
+<section id="composer" class="sheet" hidden>
+  <div class="sheet-inner">
+    <h2>Hikâyeni anlat</h2>
+    <p class="hint">Yaz ya da mikrofona basıp anlat. Claude hikâyeni sahnelere böler ve seçtiğin süreye sığan dikey bir videoya çevirir.</p>
+    <textarea id="story" rows="8" placeholder="Bir varmış bir yokmuş..."></textarea>
+    <p id="interim" class="interim" aria-live="polite"></p>
+    <div class="row">
+      <button id="mic" class="ghost" type="button" hidden>🎙️ Sesle anlat</button>
+      <label>Süre
+        <select id="duration">
+          <option value="30">30 sn</option>
+          <option value="60" selected>1 dk</option>
+          <option value="120">2 dk</option>
+          <option value="180">3 dk</option>
+        </select>
+      </label>
+    </div>
+    <div class="row">
+      <button id="cancel" class="ghost" type="button">Vazgeç</button>
+      <button id="generate" type="button">🎬 Videoya dönüştür</button>
+    </div>
+    <p id="status" class="status" aria-live="polite"></p>
+  </div>
+</section>
+
+<script>
+const W = 720, H = 1280, WPS = 2.2, STORE = "kisa-hikaye:v1";
+const $ = (id) => document.getElementById(id);
+const feed = $("feed");
+const caps = { sample: null, tts: null, dictation: null, downloads: null };
+
+// ---------- Örnek hikâye (ilk açılışta boş ekran olmasın) ----------
+const EXAMPLE = {
+  id: "ornek", example: true, title: "Ayın Gösterdiği Yol",
+  scenes: [
+    { narration: "Küçük kedi Pamuk, bir akşam kelebek kovalarken ormanın derinliklerine daldı.", caption: "Bir kelebek, bir macera", emoji: "🐱🦋", background: ["#14532d", "#65a30d"], mood: "happy", motion: "panRight" },
+    { narration: "Başını kaldırdığında ağaçlar devleşmiş, ev çok uzakta kalmıştı.", caption: "Kayboldu", emoji: "🌲😿🌲", background: ["#0b1d14", "#1f3b2d"], mood: "tense", motion: "zoomIn" },
+    { narration: "Gece çöktü. Baykuşlar öttü, yapraklar hışırdadı. Pamuk titreyerek bir kütüğün dibine sindi.", caption: "Karanlık çöktü", emoji: "🦉🌑", background: ["#020617", "#1e1b4b"], mood: "mysterious", motion: "shake" },
+    { narration: "Tam o sırada bulutlar aralandı ve dolunay patikayı gümüş gibi parlattı.", caption: "Ay doğdu", emoji: "🌕✨", background: ["#0c1445", "#64748b"], mood: "epic", motion: "zoomOut" },
+    { narration: "Pamuk ışığın izini sürdü, adım adım, ta ki evinin sıcak penceresini görene kadar.", caption: "Işığın izinde", emoji: "🐾🏡", background: ["#1e1b4b", "#b45309"], mood: "calm", motion: "panLeft" },
+    { narration: "Annesine sokuldu ve mırladı: Ay hep yolu gösterir, yeter ki başını kaldır.", caption: "Eve dönüş", emoji: "🐈💛🐈", background: ["#7c2d12", "#f59e0b"], mood: "happy", motion: "float" },
+  ],
+};
+
+// ---------- Depolama (sadece bu tarayıcıda) ----------
+function load() { try { return JSON.parse(localStorage.getItem(STORE)) || []; } catch { return []; } }
+function save() { try { localStorage.setItem(STORE, JSON.stringify(stories.filter((s) => !s.example))); } catch {} }
+let stories = load();
+if (!stories.length) stories = [EXAMPLE];
+
+// ---------- Zamanlama ----------
+const sceneDur = (s) => Math.max(2.5, s.narration.split(/\s+/).filter(Boolean).length / WPS + 0.6);
+function timeline(story) { let t = 0; return story.scenes.map((s) => { const d = sceneDur(s); const o = { ...s, start: t, dur: d }; t += d; return o; }); }
+
+// ---------- Çizim ----------
+const MOOD = {
+  calm: { n: 25, v: .3, c: "•" }, happy: { n: 35, v: .6, c: "✦" }, tense: { n: 40, v: 1.4, c: "·" },
+  sad: { n: 60, v: 1.0, c: "|" }, mysterious: { n: 30, v: .25, c: "✧" }, epic: { n: 50, v: .9, c: "✶" },
+};
+const rnd = (s) => { const x = Math.sin(s * 9301 + 49297) * 233280; return x - Math.floor(x); };
+const okColor = (c) => typeof c === "string" && /^#[0-9a-f]{3,8}$/i.test(c);
+function wrap(ctx, text, max) {
+  const out = []; let line = "";
+  for (const w of text.split(/\s+/)) { const t = line ? line + " " + w : w; if (ctx.measureText(t).width > max && line) { out.push(line); line = w; } else line = t; }
+  if (line) out.push(line); return out;
+}
+function draw(ctx, tl, idx, p, clock) {
+  const sc = tl[idx];
+  const bg = Array.isArray(sc.background) && okColor(sc.background[0]) && okColor(sc.background[1]) ? sc.background : ["#1f1f2e", "#4b4b6b"];
+  const a = clock * .15, g = ctx.createLinearGradient(W / 2 + Math.cos(a) * W, 0, W / 2 - Math.cos(a) * W, H);
+  g.addColorStop(0, bg[0]); g.addColorStop(1, bg[1]); ctx.fillStyle = g; ctx.fillRect(0, 0, W, H);
+
+  const m = MOOD[sc.mood] || MOOD.calm;
+  ctx.fillStyle = "rgba(255,255,255,.35)"; ctx.font = "28px sans-serif"; ctx.textAlign = "center"; ctx.textBaseline = "alphabetic";
+  for (let i = 0; i < m.n; i++) {
+    const x = rnd(i + idx * 100) * W, y = (rnd(i * 7 + 3) * H + clock * 60 * m.v * (.5 + rnd(i))) % H;
+    ctx.fillText(m.c, x, sc.mood === "sad" ? y : H - y);
+  }
+
+  let s = 1, dx = 0, dy = 0;
+  switch (sc.motion) {
+    case "zoomIn": s = 1 + p * .35; break; case "zoomOut": s = 1.35 - p * .35; break;
+    case "panLeft": dx = 120 - p * 240; break; case "panRight": dx = -120 + p * 240; break;
+    case "float": dy = Math.sin(clock * 2) * 30; break; case "shake": dx = Math.sin(clock * 40) * 8; dy = Math.cos(clock * 37) * 8; break;
+  }
+  const fade = Math.min(1, p * sc.dur / .4);
+  ctx.save(); ctx.globalAlpha = fade; ctx.translate(W / 2 + dx, H * .42 + dy); ctx.scale(s, s);
+  ctx.font = "200px 'Apple Color Emoji','Segoe UI Emoji','Noto Color Emoji',sans-serif"; ctx.textBaseline = "middle";
+  ctx.fillText(sc.emoji || "📖", 0, 0); ctx.restore();
+
+  ctx.globalAlpha = fade; ctx.fillStyle = "#fff"; ctx.textAlign = "center"; ctx.textBaseline = "alphabetic";
+  ctx.font = "800 58px 'Bricolage Grotesque','Arial Black',sans-serif"; ctx.shadowColor = "rgba(0,0,0,.55)"; ctx.shadowBlur = 14;
+  wrap(ctx, (sc.caption || "").toLocaleUpperCase("tr-TR"), W - 100).slice(0, 3).forEach((l, i) => ctx.fillText(l, W / 2, 200 + i * 66));
+  ctx.shadowBlur = 0;
+
+  ctx.font = "600 38px Inter, system-ui, sans-serif";
+  const lines = wrap(ctx, sc.narration, W - 100), words = sc.narration.split(/\s+/).length;
+  const spoken = Math.floor(p * words * 1.05), lh = 50, top = H - 340 - lines.length * lh;
+  ctx.fillStyle = "rgba(0,0,0,.45)"; ctx.beginPath(); ctx.roundRect(30, top - 46, W - 60, lines.length * lh + 30, 22); ctx.fill();
+  let wi = 0; ctx.textAlign = "left";
+  lines.forEach((line, li) => {
+    let x = W / 2 - ctx.measureText(line).width / 2;
+    for (const w of line.split(" ")) { ctx.fillStyle = wi < spoken ? "#ffe14d" : "#fff"; ctx.fillText(w, x, top + li * lh); x += ctx.measureText(w + " ").width; wi++; }
+  });
+  ctx.globalAlpha = 1;
+
+  const gap = 6, bw = (W - 40 - gap * (tl.length - 1)) / tl.length;
+  tl.forEach((_, i) => {
+    const x = 20 + i * (bw + gap); ctx.fillStyle = "rgba(255,255,255,.3)"; ctx.fillRect(x, 26, bw, 6);
+    ctx.fillStyle = "#fff"; ctx.fillRect(x, 26, bw * (i < idx ? 1 : i > idx ? 0 : p), 6);
+  });
+}
+
+// ---------- Ses ----------
+let speakingPlayer = null;
+function speak(text, player) {
+  speakingPlayer = player;
+  if (caps.tts) return caps.tts.speak(text).catch(() => {});
+  if ("speechSynthesis" in window) {
+    return new Promise((res) => {
+      speechSynthesis.cancel();
+      const u = new SpeechSynthesisUtterance(text); u.lang = "tr-TR";
+      const v = speechSynthesis.getVoices().find((v) => v.lang?.toLowerCase().startsWith("tr")); if (v) u.voice = v;
+      u.onend = u.onerror = res; speechSynthesis.speak(u);
+    });
+  }
+  return Promise.resolve();
+}
+function hush() { if (caps.tts) caps.tts.stop().catch(() => {}); if ("speechSynthesis" in window) speechSynthesis.cancel(); }
+
+// ---------- Oynatıcı ----------
+class Player {
+  constructor(story, canvas, root) {
+    this.story = story; this.canvas = canvas; this.root = root; this.ctx = canvas.getContext("2d");
+    this.tl = timeline(story); this.idx = 0; this.st = 0; this.clock = 0; this.playing = false; this.muted = false;
+    this.render();
+  }
+  get total() { const l = this.tl.at(-1); return l.start + l.dur; }
+  render() { const sc = this.tl[this.idx]; draw(this.ctx, this.tl, this.idx, Math.min(1, this.st / sc.dur), this.clock); }
+  startScene() {
+    this.st = 0; this.talking = false;
+    if (this.muted || this.silent) return;
+    const token = (this.token = {}); this.talking = true;
+    speak(this.tl[this.idx].narration, this).then(() => { if (this.token === token) this.talking = false; });
+  }
+  play() {
+    if (this.playing) return;
+    players.forEach((p) => p !== this && p.pause());
+    if (this.idx >= this.tl.length - 1 && this.st >= this.tl.at(-1).dur) { this.idx = 0; this.st = 0; }
+    this.playing = true; this.root.classList.add("playing"); this.prev = performance.now();
+    this.startScene();
+    const tick = (now) => {
+      if (!this.playing) return;
+      const dt = (now - this.prev) / 1000; this.prev = now; this.clock += dt;
+      const sc = this.tl[this.idx];
+      this.st = Math.min(this.st + dt, this.talking ? sc.dur * .98 : this.st + dt);
+      if (this.st >= sc.dur && !this.talking) {
+        if (this.idx < this.tl.length - 1) { this.idx++; this.startScene(); }
+        else { this.st = sc.dur; this.render(); this.pause(); this.onEnd?.(); return; }
+      }
+      this.render(); requestAnimationFrame(tick);
+    };
+    requestAnimationFrame(tick);
+  }
+  pause() {
+    if (!this.playing) return;
+    this.playing = false; this.token = null; this.talking = false; this.root.classList.remove("playing");
+    if (speakingPlayer === this) hush();
+  }
+  toggle() { this.playing ? this.pause() : this.play(); }
+  async record() {
+    const type = ["video/webm;codecs=vp9", "video/webm", "video/mp4"].find((t) => window.MediaRecorder?.isTypeSupported?.(t));
+    if (!type) throw new Error("Bu tarayıcı video kaydını desteklemiyor.");
+    this.pause(); this.idx = 0; this.st = 0; this.silent = true;
+    const rec = new MediaRecorder(this.canvas.captureStream(30), { mimeType: type }), chunks = [];
+    rec.ondataavailable = (e) => e.data.size && chunks.push(e.data);
+    const stopped = new Promise((r) => (rec.onstop = r));
+    rec.start();
+    await new Promise((r) => { this.onEnd = r; this.play(); });
+    this.onEnd = null; this.silent = false; rec.stop(); await stopped;
+    return new Blob(chunks, { type: type.split(";")[0] });
+  }
+}
+
+// ---------- Akış ----------
+const players = new Map();
+let io;
+function fmt(sec) { sec = Math.round(sec); return `${Math.floor(sec / 60)}:${String(sec % 60).padStart(2, "0")}`; }
+function renderFeed() {
+  players.forEach((p) => p.pause()); players.clear(); feed.textContent = ""; io?.disconnect();
+  io = new IntersectionObserver((es) => es.forEach((e) => { if (!e.isIntersecting) players.get(e.target)?.pause(); }), { threshold: .4 });
+  for (const story of stories) {
+    const el = document.createElement("article"); el.className = "short";
+    el.innerHTML = `<div class="stage"><canvas width="${W}" height="${H}" aria-label="Hikâye videosu, oynatmak için dokun"></canvas>
+      <div class="play-hint"><span>▶</span></div>
+      <div class="meta"><h3></h3><small></small></div>
+      <div class="side">
+        <button data-act="mute" type="button" aria-label="Sesi kapat">🔊</button>
+        <button data-act="rec" type="button" aria-label="Videoyu indir">⬇️</button>
+        <button data-act="del" type="button" aria-label="Sil">🗑️</button>
+      </div></div>`;
+    const h3 = el.querySelector("h3");
+    if (story.example) { const t = document.createElement("span"); t.className = "tag"; t.textContent = "Örnek"; h3.append(t); }
+    h3.append(document.createTextNode(story.title || "Hikâye"));
+    feed.append(el);
+    const pl = new Player(story, el.querySelector("canvas"), el); players.set(el, pl);
+    el.querySelector("small").textContent = `${story.scenes.length} sahne · ~${fmt(pl.total)}`;
+    el.querySelector("canvas").onclick = () => pl.toggle();
+    const recBtn = el.querySelector('[data-act="rec"]');
+    if ((window.claude?.use && !caps.downloads) || !window.MediaRecorder) recBtn.hidden = true;
+    el.querySelector(".side").onclick = async (e) => {
+      const b = e.target.closest("button"); if (!b) return;
+      if (b.dataset.act === "mute") { pl.muted = !pl.muted; b.textContent = pl.muted ? "🔇" : "🔊"; b.setAttribute("aria-label", pl.muted ? "Sesi aç" : "Sesi kapat"); if (pl.muted && speakingPlayer === pl) hush(); }
+      if (b.dataset.act === "del") {
+        if (b.dataset.armed) { stories = stories.filter((s) => s !== story); if (!stories.length) stories = [EXAMPLE]; save(); renderFeed(); }
+        else { b.dataset.armed = "1"; b.textContent = "✔️"; b.setAttribute("aria-label", "Silmeyi onayla"); setTimeout(() => { delete b.dataset.armed; b.textContent = "🗑️"; b.setAttribute("aria-label", "Sil"); }, 2500); }
+      }
+      if (b.dataset.act === "rec") {
+        b.disabled = true; b.textContent = "⏺️";
+        try {
+          const blob = await pl.record();
+          const ext = blob.type.includes("mp4") ? "mp4" : "webm";
+          const filename = `${(story.title || "hikaye").replace(/[^\p{L}\p{N} _-]/gu, "").trim() || "hikaye"}.${ext}`;
+          if (caps.downloads) await caps.downloads.save({ filename, data: blob });
+          else { const u = URL.createObjectURL(blob); Object.assign(document.createElement("a"), { href: u, download: filename }).click(); setTimeout(() => URL.revokeObjectURL(u), 5000); }
+        } catch (err) { /* kullanıcı vazgeçtiyse sessiz geç */ }
+        b.disabled = false; b.textContent = "⬇️";
+      }
+    };
+    io.observe(el);
+  }
+}
+
+// ---------- Anlatım paneli ----------
+const composer = $("composer"), statusEl = $("status");
+$("newBtn").onclick = () => { players.forEach((p) => p.pause()); composer.hidden = false; $("story").focus(); };
+$("cancel").onclick = () => { composer.hidden = true; if (caps.dictation?.active()) caps.dictation.stop(); };
+
+// Claude dışında (ör. GitHub Pages): tarayıcının kendi konuşma tanıması
+const SR = window.SpeechRecognition || window.webkitSpeechRecognition;
+let recog = null;
+function browserMic() {
+  if (recog) { recog.stop(); return; }
+  recog = new SR(); recog.lang = "tr-TR"; recog.continuous = true; recog.interimResults = true;
+  recog.onresult = (e) => {
+    let interim = "";
+    for (let i = e.resultIndex; i < e.results.length; i++) {
+      const r = e.results[i];
+      if (r.isFinal) { const ta = $("story"); ta.value = (ta.value ? ta.value + " " : "") + r[0].transcript.trim(); }
+      else interim += r[0].transcript;
+    }
+    $("interim").textContent = interim;
+  };
+  recog.onend = () => { recog = null; $("mic").classList.remove("rec"); $("mic").textContent = "🎙️ Sesle anlat"; $("interim").textContent = ""; };
+  recog.onerror = (e) => { if (e.error === "not-allowed") { $("mic").hidden = true; statusEl.textContent = "Mikrofon izni yok, yazarak anlatabilirsin."; } };
+  recog.start(); $("mic").classList.add("rec"); $("mic").textContent = "⏹️ Durdur";
+}
+if (SR && !window.claude?.use) $("mic").hidden = false;
+
+$("mic").onclick = () => {
+  const d = caps.dictation; if (!d) { if (SR) browserMic(); return; }
+  if (d.active()) { d.stop(); return; }
+  d.start({ language: "tr" }).catch((e) => {
+    if (e.code === "unavailable") d.start().catch(() => { $("mic").hidden = true; });
+    else if (e.code === "not_granted") { $("mic").hidden = true; statusEl.textContent = "Mikrofon izni yok, yazarak anlatabilirsin."; }
+    else if (e.code !== "stopped") statusEl.textContent = "Mikrofon şu an açılamadı, biraz sonra tekrar dene.";
+  });
+};
+
+function buildPrompt(story, secs) {
+  const maxWords = Math.round(secs * WPS);
+  return `Sen dikey (9:16) "shorts" videoları için hikâye yönetmenisin. Aşağıdaki hikâyeyi seslendirilecek kısa bir video senaryosuna dönüştür.
+
+Kurallar:
+- Hikâyenin dilinde yaz (genelde Türkçe).
+- Toplam anlatım EN FAZLA ${maxWords} kelime olsun (yaklaşık ${secs} saniye). Gerekirse özetle ama hikâyenin ruhunu koru.
+- 4 ile 14 arası sahne. Her sahnenin "narration" alanı 1-3 kısa, akıcı cümle.
+- İlk sahne merak uyandıran bir kanca olsun, son sahne güçlü bir kapanış.
+- Renkleri sahnenin duygusuna göre seç; emojiler sahneyi görsel olarak anlatsın.
+
+Sadece şu biçimde JSON döndür, başka hiçbir şey yazma:
+{"title": "kısa başlık", "scenes": [{"narration": "seslendirilecek metin", "caption": "ekranda büyük yazı, en fazla 5 kelime", "emoji": "1-3 emoji", "background": ["#hex1", "#hex2"], "mood": "calm|happy|tense|sad|mysterious|epic", "motion": "zoomIn|zoomOut|panLeft|panRight|float|shake"}]}
+
+Hikâye:
+"""
+${story}
+"""`;
+}
+function localBoard(story, secs) {
+  const words = story.trim().split(/\s+/).slice(0, Math.round(secs * WPS)).join(" ");
+  const sents = words.match(/[^.!?…]+[.!?…]*/g) || [words];
+  const pal = [["#0f172a", "#0e7490"], ["#7f1d1d", "#f59e0b"], ["#064e3b", "#84cc16"], ["#1e3a8a", "#f472b6"], ["#111827", "#ef4444"]];
+  const mot = ["zoomIn", "panLeft", "zoomOut", "panRight", "float"], emo = ["📖", "✨", "🌙", "🔥", "🌊", "🌟", "🎭"];
+  const scenes = [];
+  for (let i = 0; i < sents.length; i += 2) {
+    const n = sents.slice(i, i + 2).join(" ").trim(); if (!n) continue; const k = scenes.length;
+    scenes.push({ narration: n, caption: n.split(/\s+/).slice(0, 4).join(" "), emoji: emo[k % 7], background: pal[k % 5], mood: "calm", motion: mot[k % 5] });
+  }
+  return { title: story.trim().split(/\s+/).slice(0, 5).join(" "), scenes };
+}
+function clean(b) {
+  const scenes = (Array.isArray(b?.scenes) ? b.scenes : []).filter((s) => s && typeof s.narration === "string" && s.narration.trim())
+    .slice(0, 16).map((s) => ({
+      narration: String(s.narration), caption: String(s.caption || ""), emoji: String(s.emoji || "📖").slice(0, 12),
+      background: Array.isArray(s.background) ? s.background.slice(0, 2).map(String) : [], mood: String(s.mood || "calm"), motion: String(s.motion || "float"),
+    }));
+  if (!scenes.length) throw new Error("boş");
+  return { title: String(b.title || "Hikâye").slice(0, 80), scenes };
+}
+
+$("generate").onclick = async () => {
+  const story = $("story").value.trim(), secs = Number($("duration").value);
+  if (story.length < 20) { statusEl.textContent = "Biraz daha uzun bir hikâye anlat, en az birkaç cümle."; return; }
+  if (caps.dictation?.active()) await caps.dictation.stop();
+  $("generate").disabled = true;
+  let board, note = "";
+  if (caps.sample) {
+    statusEl.textContent = "🎬 Claude sahneleri hazırlıyor, bu 15-60 saniye sürebilir...";
+    try { board = clean(await caps.sample.json(buildPrompt(story, secs), { modelTier: "default" })); }
+    catch (e) {
+      note = e.code === "rate_limited" ? "Claude şu an yoğun, basit sahneleme kullanıldı." : "Claude'a ulaşılamadı, basit sahneleme kullanıldı.";
+    }
+  }
+  if (!board) board = localBoard(story, secs);
+  stories = stories.filter((s) => !s.example);
+  stories.unshift({ id: String(Date.now()), createdAt: Date.now(), ...board }); save();
+  composer.hidden = true; $("story").value = ""; statusEl.textContent = ""; $("generate").disabled = false;
+  renderFeed(); feed.scrollTo({ top: 0 });
+  if (note) setTimeout(() => alertBar(note), 50);
+};
+function alertBar(msg) {
+  const d = document.createElement("div"); d.textContent = msg;
+  Object.assign(d.style, { position: "fixed", top: "calc(12px + env(safe-area-inset-top, 0px))", left: "50%", transform: "translateX(-50%)", background: "var(--panel)", color: "var(--fg)", padding: "10px 16px", borderRadius: "12px", zIndex: 20, maxWidth: "90%", fontSize: "14px" });
+  document.body.append(d); setTimeout(() => d.remove(), 4000);
+}
+
+renderFeed();
+
+// Yetenekler gelince özellikleri aç
+(async () => {
+  if (!window.claude?.use) return;
+  const [s, t, d, dl] = await Promise.all(["sample", "tts", "dictation", "downloads"].map((n) => window.claude.use(n).catch(() => null)));
+  Object.assign(caps, { sample: s, tts: t, dictation: d, downloads: dl });
+  if (d) {
+    $("mic").hidden = false;
+    d.onFinal(({ text }) => { const ta = $("story"); ta.value = ta.value ? ta.value + text : text.trimStart(); });
+    d.onPartial(({ text }) => { $("interim").textContent = text; });
+    d.onState(({ state }) => {
+      const on = state !== "idle"; $("mic").classList.toggle("rec", on);
+      $("mic").textContent = on ? "⏹️ Durdur" : "🎙️ Sesle anlat"; if (!on) $("interim").textContent = "";
+    });
+  }
+  if (dl) renderFeed();
+})();
+</script>
+
+</body>
+</html>

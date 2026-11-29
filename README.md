@@ -37,3 +37,9 @@ Sonra http://localhost:3000 adresini aç. API anahtarı olmadan da çalışır; 
 - İndirilen videoda **ses yok** (tarayıcı TTS'i kaydedilemiyor). Çözüm: sunucuda bir TTS servisiyle ses üretip `ffmpeg` ile MP4'e birleştirmek.
 - Görseller emoji + gradyan. Bir görsel üretim servisi eklenirse her sahneye gerçek resim konabilir.
 - Hikâyeler sadece tarayıcıda (localStorage) saklanıyor; paylaşım için veritabanı + kullanıcı hesabı gerekir.
+
+## Web'de yayın (GitHub Pages)
+
+`docs/index.html` tek dosyalık, sunucusuz sürümdür. GitHub → Settings → Pages → "Deploy from a branch" → dal ve `/docs` klasörü seçilince
+`https://edutek2027-bot.github.io/short-story/` adresinde açılır. Bu sürümde sahneleme basit (cümlelere bölme), ses tarayıcının sesidir.
+Claude ile sahneleme ve Claude sesi claude.ai sürümünde çalışır (`artifact/kisa-hikaye.html`).
