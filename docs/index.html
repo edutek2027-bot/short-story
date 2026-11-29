@@ -27,7 +27,8 @@ button:focus-visible, textarea:focus-visible, select:focus-visible, input:focus-
 
 .feed { height: 100%; overflow-y: auto; scroll-snap-type: y mandatory; }
 .short { height: 100%; scroll-snap-align: start; position: relative; display: grid; place-items: center; }
-.stage { position: relative; height: 100%; width: min(100%, calc(100dvh * 9 / 16)); overflow: hidden; }
+.stage { position: relative; height: 100%; width: 100%; max-width: calc(100vh * 9 / 16); overflow: hidden; }
+@supports (height: 100dvh) { .stage { max-width: calc(100dvh * 9 / 16); } }
 .stage canvas { width: 100%; height: 100%; object-fit: cover; display: block; background: #111; cursor: pointer; }
 .play-hint { position: absolute; inset: 0; display: grid; place-items: center; pointer-events: none; transition: opacity .2s; }
 .play-hint span { width: 84px; height: 84px; border-radius: 50%; background: rgba(0,0,0,.45); display: grid; place-items: center; font-size: 34px; padding-left: 6px; }
@@ -144,6 +145,13 @@ label.btn { display: inline-block; background: var(--line); border-radius: 999px
   </div>
 </section>
 
+<script>
+// Hata olursa ekranda göster (boş sayfa kalmasın)
+window.onerror = (msg) => { const d = document.createElement("div"); d.style.cssText = "position:fixed;left:12px;right:12px;bottom:90px;background:#7f1d1d;color:#fff;padding:12px;border-radius:12px;z-index:99;font:14px system-ui"; d.textContent = "⚠️ " + msg; document.body.appendChild(d); };
+// Eski Safari için küçük yamalar
+if (!Array.prototype.at) Array.prototype.at = function (i) { i = Math.trunc(i) || 0; if (i < 0) i += this.length; return this[i]; };
+if (window.CanvasRenderingContext2D && !CanvasRenderingContext2D.prototype.roundRect) CanvasRenderingContext2D.prototype.roundRect = function (x, y, w, h, r) { this.moveTo(x + r, y); this.arcTo(x + w, y, x + w, y + h, r); this.arcTo(x + w, y + h, x, y + h, r); this.arcTo(x, y + h, x, y, r); this.arcTo(x, y, x + w, y, r); this.closePath(); };
+</script>
 <script>
 "use strict";
 const W = 720, H = 1280, MAX_SEC = 180;
@@ -349,7 +357,7 @@ function boardFromVoice(text, segs, duration, lang) {
 // ================= Kayıt (IndexedDB — sadece bu cihazda) =================
 const DB = (() => {
   let p;
-  const open = () => p ||= new Promise((res, rej) => {
+  const open = () => p = p || new Promise((res, rej) => {
     const r = indexedDB.open("kisa-hikaye", 1);
     r.onupgradeneeded = () => r.result.createObjectStore("stories", { keyPath: "id" });
     r.onsuccess = () => res(r.result); r.onerror = () => rej(r.error);
