@@ -1,0 +1,23 @@
+{
+  "name": "kisa-hikaye",
+  "version": "1.0.0",
+  "description": "Hikayeleri shorts tarzı kısa videolara dönüştüren uygulama",
+  "main": "server.js",
+  "scripts": {
+    "start": "node server.js"
+  },
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/edutek2027-bot/short-story.git"
+  },
+  "author": "",
+  "license": "ISC",
+  "bugs": {
+    "url": "https://github.com/edutek2027-bot/short-story/issues"
+  },
+  "homepage": "https://github.com/edutek2027-bot/short-story#readme",
+  "dependencies": {
+    "@anthropic-ai/sdk": "^1.14.0"
+  },
+  "type": "module"
+}

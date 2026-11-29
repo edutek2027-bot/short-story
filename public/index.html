@@ -1,0 +1,43 @@
+<!doctype html>
+<html lang="tr">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+  <title>Kısa Hikâye</title>
+  <link rel="stylesheet" href="style.css" />
+</head>
+<body>
+  <!-- AKIŞ: kaydedilmiş hikâyeler, shorts gibi dikey kaydırma -->
+  <main id="feed" class="feed"></main>
+
+  <!-- ANLAT: yeni hikâye oluşturma paneli -->
+  <section id="composer" class="sheet hidden">
+    <div class="sheet-inner">
+      <h2>Hikâyeni anlat</h2>
+      <textarea id="story" rows="9" placeholder="Bir varmış bir yokmuş... Yaz ya da mikrofona bas ve anlat."></textarea>
+      <div class="row">
+        <button id="mic" class="ghost" type="button">🎙️ Sesle anlat</button>
+        <label>Süre:
+          <select id="duration">
+            <option value="30">30 sn</option>
+            <option value="60" selected>1 dk</option>
+            <option value="120">2 dk</option>
+            <option value="180">3 dk</option>
+          </select>
+        </label>
+      </div>
+      <div class="row">
+        <button id="cancel" class="ghost" type="button">Vazgeç</button>
+        <button id="generate" type="button">🎬 Videoya dönüştür</button>
+      </div>
+      <p id="status" class="status"></p>
+    </div>
+  </section>
+
+  <nav class="tabbar">
+    <button id="newBtn" class="fab" type="button" aria-label="Yeni hikâye">＋</button>
+  </nav>
+
+  <script src="app.js" type="module"></script>
+</body>
+</html>
