@@ -1,0 +1,159 @@
+<!doctype html>
+<html lang="tr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>Kısa Hikâye</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,600;12..96,800&family=Inter:wght@400;600&display=swap">
+<style>
+/* Tam ekran dikey akış (shorts) + alttan açılan paneller. Bilinçli tek koyu görünüm. */
+:root {
+  --bg: #07070b; --panel: #15141c; --line: #2b2935; --fg: #f6f4fb; --muted: #a29fb2;
+  --accent: #ff4d6d; --hi: #ffe14d;
+  --display: "Bricolage Grotesque", "Arial Black", system-ui, sans-serif;
+  --body: "Inter", system-ui, -apple-system, "Segoe UI", sans-serif;
+  color-scheme: dark;
+}
+* { box-sizing: border-box; }
+html, body { height: 100%; margin: 0; }
+[hidden] { display: none !important; }
+body { background: var(--bg); color: var(--fg); font-family: var(--body); overflow: hidden; }
+button { font: inherit; font-weight: 600; border: 0; border-radius: 999px; padding: 12px 20px;
+  background: var(--accent); color: #fff; cursor: pointer; }
+button.ghost { background: var(--line); color: var(--fg); }
+button:disabled { opacity: .5; cursor: progress; }
+button:focus-visible, textarea:focus-visible, select:focus-visible, input:focus-visible { outline: 2px solid var(--hi); outline-offset: 2px; }
+
+.feed { height: 100%; overflow-y: auto; scroll-snap-type: y mandatory; }
+.short { height: 100%; scroll-snap-align: start; position: relative; display: grid; place-items: center; }
+.stage { position: relative; height: 100%; width: 100%; max-width: calc(100vh * 9 / 16); overflow: hidden; }
+@supports (height: 100dvh) { .stage { max-width: calc(100dvh * 9 / 16); } }
+.stage canvas { width: 100%; height: 100%; object-fit: cover; display: block; background: #111; cursor: pointer; }
+.play-hint { position: absolute; inset: 0; display: grid; place-items: center; pointer-events: none; transition: opacity .2s; }
+.play-hint span { width: 84px; height: 84px; border-radius: 50%; background: rgba(0,0,0,.45); display: grid; place-items: center; font-size: 34px; padding-left: 6px; }
+.short.playing .play-hint { opacity: 0; }
+.meta { position: absolute; left: 16px; right: 84px; bottom: 96px; text-shadow: 0 1px 6px #000; pointer-events: none; }
+.meta h3 { margin: 0 0 4px; font: 800 20px/1.2 var(--display); text-wrap: balance; }
+.meta small { color: var(--muted); font-variant-numeric: tabular-nums; }
+.tag { display: inline-block; font-size: 11px; letter-spacing: .08em; text-transform: uppercase; background: var(--hi);
+  color: #111; border-radius: 6px; padding: 2px 6px; margin-right: 6px; vertical-align: 2px; }
+.side { position: absolute; right: max(10px, env(safe-area-inset-right, 0px)); bottom: 24px; display: flex; flex-direction: column; gap: 10px; }
+.side button { width: 48px; height: 48px; padding: 0; background: rgba(0,0,0,.5); font-size: 19px; }
+
+.topbar { position: fixed; top: calc(44px + env(safe-area-inset-top, 0px)); left: max(12px, env(safe-area-inset-left, 0px)); z-index: 6; }
+.topbar select { background: rgba(0,0,0,.55); border: 1px solid rgba(255,255,255,.2); }
+.fab { position: fixed; left: 50%; transform: translateX(-50%); bottom: calc(18px + env(safe-area-inset-bottom, 0px));
+  width: 60px; height: 60px; padding: 0; font-size: 30px; box-shadow: 0 6px 24px rgba(255,77,109,.45); z-index: 5; }
+
+.sheet { position: fixed; inset: 0; background: rgba(0,0,0,.6); display: flex; align-items: flex-end; z-index: 10; }
+.sheet-inner { background: var(--panel); width: 100%; max-width: 560px; max-height: 92%; overflow-y: auto; margin: 0 auto; border-radius: 22px 22px 0 0;
+  padding-block: 20px calc(24px + env(safe-area-inset-bottom, 0px));
+  padding-left: max(16px, env(safe-area-inset-left, 0px)); padding-right: max(16px, env(safe-area-inset-right, 0px));
+  display: flex; flex-direction: column; gap: 12px; }
+.sheet h2 { margin: 0; font: 800 26px/1.1 var(--display); }
+.hint { margin: 0; color: var(--muted); font-size: 13px; line-height: 1.5; }
+textarea, input[type=text] { width: 100%; background: var(--bg); color: var(--fg); border: 1px solid var(--line); border-radius: 14px;
+  padding: 12px; font: 15px/1.5 var(--body); resize: vertical; }
+select { background: var(--bg); color: var(--fg); border: 1px solid var(--line); border-radius: 10px; padding: 8px; font: inherit; }
+.row { display: flex; gap: 10px; justify-content: space-between; align-items: center; flex-wrap: wrap; }
+.status { min-height: 1.3em; margin: 0; color: var(--muted); font-size: 14px; }
+.tabs { display: flex; gap: 6px; background: var(--bg); padding: 4px; border-radius: 999px; }
+.tabs button { flex: 1; padding: 10px; background: transparent; color: var(--muted); }
+.tabs button[aria-selected="true"] { background: var(--line); color: var(--fg); }
+.recbox { display: flex; flex-direction: column; align-items: center; gap: 10px; padding: 8px 0; }
+.recbtn { width: 88px; height: 88px; padding: 0; font-size: 34px; }
+.recbtn.on { animation: pulse 1s infinite; }
+.timer { font: 800 28px var(--display); font-variant-numeric: tabular-nums; }
+.live { color: var(--muted); font-size: 14px; line-height: 1.5; min-height: 3em; width: 100%; }
+@keyframes pulse { 50% { opacity: .6; } }
+@media (prefers-reduced-motion: reduce) { .recbtn.on { animation: none; } }
+
+.scene-ed { display: grid; grid-template-columns: 64px 1fr; gap: 10px; padding: 10px; border: 1px solid var(--line); border-radius: 14px; }
+.scene-ed .thumb { width: 64px; height: 64px; border-radius: 12px; background: var(--bg) center / cover no-repeat; display: grid; place-items: center; font-size: 28px; }
+.scene-ed .fields { min-width: 0; display: flex; flex-direction: column; gap: 8px; }
+.scene-ed .fields textarea { padding: 8px; font-size: 14px; }
+.scene-ed .mini { display: flex; gap: 6px; flex-wrap: wrap; align-items: center; }
+.scene-ed .mini input[type=text] { width: 7em; padding: 6px 8px; }
+.scene-ed .mini button, .scene-ed .mini label.btn { padding: 6px 12px; font-size: 13px; }
+label.btn { display: inline-block; background: var(--line); border-radius: 999px; cursor: pointer; font-weight: 600; }
+.toast { position: fixed; top: calc(12px + env(safe-area-inset-top, 0px)); left: 50%; transform: translateX(-50%); background: var(--panel);
+  color: var(--fg); padding: 10px 16px; border-radius: 12px; z-index: 30; max-width: 90%; font-size: 14px; border: 1px solid var(--line); }
+</style>
+</head>
+<body>
+
+<main id="feed" class="feed" aria-label="Shorts"></main>
+
+<div class="topbar"><select id="uiLang" aria-label="Dil / Sprache / Language">
+  <option value="tr">🇹🇷 Türkçe</option><option value="de">🇩🇪 Deutsch</option><option value="en">🇬🇧 English</option>
+</select></div>
+
+<button id="newBtn" class="fab" type="button">＋</button>
+
+<!-- Yeni hikâye -->
+<section id="composer" class="sheet" hidden>
+  <div class="sheet-inner">
+    <h2 data-i="newTitle"></h2>
+    <div class="row">
+      <label><span data-i="storyLang"></span>
+        <select id="storyLang">
+          <option value="tr">🇹🇷 Türkçe</option><option value="de">🇩🇪 Deutsch</option><option value="en">🇬🇧 English</option>
+        </select>
+      </label>
+      <label id="durWrap"><span data-i="duration"></span>
+        <select id="duration"><option value="30">0:30</option><option value="60" selected>1:00</option><option value="120">2:00</option><option value="180">3:00</option></select>
+      </label>
+    </div>
+    <div class="tabs" role="tablist">
+      <button id="tabVoice" role="tab" aria-selected="true" type="button" data-i="tabVoice"></button>
+      <button id="tabText" role="tab" aria-selected="false" type="button" data-i="tabText"></button>
+    </div>
+
+    <div id="paneVoice" class="recbox">
+      <p class="hint" data-i="voiceHint"></p>
+      <button id="recBtn" class="recbtn" type="button" aria-label="Rec">🎙️</button>
+      <div id="timer" class="timer">0:00 / 3:00</div>
+      <div id="live" class="live" aria-live="polite"></div>
+      <audio id="preview" controls hidden style="width:100%"></audio>
+    </div>
+
+    <div id="paneText" hidden>
+      <p class="hint" data-i="textHint"></p>
+    </div>
+    <textarea id="story" rows="7"></textarea>
+
+    <div class="row">
+      <button id="cancel" class="ghost" type="button" data-i="cancel"></button>
+      <button id="generate" type="button" data-i="generate"></button>
+    </div>
+    <p id="status" class="status" aria-live="polite"></p>
+  </div>
+</section>
+
+<!-- Sahne düzenleyici -->
+<section id="editor" class="sheet" hidden>
+  <div class="sheet-inner">
+    <h2 data-i="editTitle"></h2>
+    <input id="edTitle" type="text">
+    <p class="hint" data-i="editHint"></p>
+    <div id="edScenes" style="display:flex;flex-direction:column;gap:10px"></div>
+    <div class="row">
+      <button id="edCancel" class="ghost" type="button" data-i="cancel"></button>
+      <button id="edSave" type="button" data-i="save"></button>
+    </div>
+  </div>
+</section>
+
+<script>
+// Hata olursa ekranda göster (boş sayfa kalmasın)
+window.onerror = (msg) => { const d = document.createElement("div"); d.style.cssText = "position:fixed;left:12px;right:12px;bottom:90px;background:#7f1d1d;color:#fff;padding:12px;border-radius:12px;z-index:99;font:14px system-ui"; d.textContent = "⚠️ " + msg; document.body.appendChild(d); };
+// Eski Safari için küçük yamalar
+if (!Array.prototype.at) Array.prototype.at = function (i) { i = Math.trunc(i) || 0; if (i < 0) i += this.length; return this[i]; };
+if (window.CanvasRenderingContext2D && !CanvasRenderingContext2D.prototype.roundRect) CanvasRenderingContext2D.prototype.roundRect = function (x, y, w, h, r) { this.moveTo(x + r, y); this.arcTo(x + w, y, x + w, y + h, r); this.arcTo(x + w, y + h, x, y + h, r); this.arcTo(x, y + h, x, y, r); this.arcTo(x, y, x + w, y, r); this.closePath(); };
+</script>
+<script>
+/*APP*/
+</script>
+</body>
+</html>
