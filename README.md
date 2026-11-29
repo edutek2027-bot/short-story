@@ -1,9 +1,10 @@
 # 📖 Kısa Hikâye — Hikâyeden "Shorts" Videoya
 
+## ▶️ [UYGULAMAYI AÇ → edutek2027-bot.github.io/short-story](https://edutek2027-bot.github.io/short-story/)
+
 Sen hikâyeni anlatırsın (yazarak ya da sesle), uygulama onu **en fazla 3 dakikalık dikey (9:16) bir videoya** dönüştürür:
 sahneler, renkli arka planlar, emojiler, kamera hareketleri, kelime kelime vurgulanan altyazı ve sesli anlatım.
 
-![ekran görüntüsü](screenshot.png)
 
 ## Nasıl çalışır?
 
