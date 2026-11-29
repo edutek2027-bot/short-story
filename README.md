@@ -38,8 +38,16 @@ Sonra http://localhost:3000 adresini aç. API anahtarı olmadan da çalışır; 
 - Görseller emoji + gradyan. Bir görsel üretim servisi eklenirse her sahneye gerçek resim konabilir.
 - Hikâyeler sadece tarayıcıda (localStorage) saklanıyor; paylaşım için veritabanı + kullanıcı hesabı gerekir.
 
-## Web'de yayın (GitHub Pages)
+## Web'de yayın (GitHub Pages) — yapay zekâsız sürüm
 
-`docs/index.html` tek dosyalık, sunucusuz sürümdür. GitHub → Settings → Pages → "Deploy from a branch" → dal ve `/docs` klasörü seçilince
-`https://edutek2027-bot.github.io/short-story/` adresinde açılır. Bu sürümde sahneleme basit (cümlelere bölme), ses tarayıcının sesidir.
-Claude ile sahneleme ve Claude sesi claude.ai sürümünde çalışır (`artifact/kisa-hikaye.html`).
+`docs/index.html` tek dosyalık, sunucusuz ve yapay zekâ kullanmayan uygulamadır: https://edutek2027-bot.github.io/short-story/
+
+- **Diller:** Türkçe, Almanca, İngilizce (arayüz + hikâye dili; seslendirme ve konuşma tanıma seçilen dilde).
+- **🎙️ Anlat ve kaydet:** Mikrofona en fazla 3 dk anlatırsın; sesin videoya girer, söylediklerin (tarayıcının konuşma tanımasıyla) altyazı olur.
+- **✍️ Yaz:** Metin yazılır, cihazın okuma sesiyle oynatılır (indirilen videoda ses olmaz).
+- **Sahneleme kurallarla yapılır:** cümlelere bölme + her dil için kelime sözlüğü (ör. "kedi/Katze/cat" → 🐱) ve duygu kelimeleri (korku → koyu kırmızı, sallanan kamera).
+- **✏️ Düzenle:** sahne metni, emoji ve sahneye kendi fotoğrafını ekleme.
+- **⬇️ İndir:** video (sesli kayıtlarda sesiyle) WebM/MP4 olarak indirilir.
+- Hikâyeler sadece o cihazda (IndexedDB) saklanır.
+
+Claude ile sahneleme yapan sürüm: `artifact/kisa-hikaye.html` (claude.ai'de çalışır), `server.js` (API anahtarıyla yerel sunucu).
