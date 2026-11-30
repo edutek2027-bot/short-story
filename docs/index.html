@@ -152,6 +152,7 @@ window.onerror = (msg) => { const d = document.createElement("div"); d.style.css
 if (!Array.prototype.at) Array.prototype.at = function (i) { i = Math.trunc(i) || 0; if (i < 0) i += this.length; return this[i]; };
 if (window.CanvasRenderingContext2D && !CanvasRenderingContext2D.prototype.roundRect) CanvasRenderingContext2D.prototype.roundRect = function (x, y, w, h, r) { this.moveTo(x + r, y); this.arcTo(x + w, y, x + w, y + h, r); this.arcTo(x + w, y + h, x, y + h, r); this.arcTo(x, y + h, x, y, r); this.arcTo(x, y, x + w, y, r); this.closePath(); };
 </script>
+<script src="capacitor.js"></script>
 <script>
 "use strict";
 var __defProp = Object.defineProperty;
@@ -174,6 +175,10 @@ var __spreadValues = (a, b) => {
 };
 var __spreadProps = (a, b) => __defProps(a, __getOwnPropDescs(b));
 var _a;
+const NATIVE = !!(window.Capacitor && window.Capacitor.isNativePlatform && window.Capacitor.isNativePlatform());
+const regPlugin = window.capacitorExports && window.capacitorExports.registerPlugin || window.Capacitor && window.Capacitor.registerPlugin;
+const plug = (n) => NATIVE && regPlugin ? regPlugin(n) : null;
+const NativeTTS = plug("TextToSpeech"), NativeSR = plug("SpeechRecognition"), NativeFS = plug("Filesystem"), NativeShare = plug("Share");
 const W = 720, H = 1280, MAX_SEC = 180;
 const $ = (id) => document.getElementById(id);
 const feed = $("feed");
@@ -652,6 +657,8 @@ function draw(ctx, story, idx, p, clock, img, lang, rest) {
   }
 }
 function speak(text, lang) {
+  if (NativeTTS) return NativeTTS.speak({ text, lang: LANGS[lang].speech, rate: 1 }).catch(() => {
+  });
   if (!("speechSynthesis" in window)) return Promise.resolve();
   return new Promise((res) => {
     speechSynthesis.cancel();
@@ -671,7 +678,9 @@ function speak(text, lang) {
   });
 }
 const hush = () => {
-  if ("speechSynthesis" in window) speechSynthesis.cancel();
+  if (NativeTTS) NativeTTS.stop().catch(() => {
+  });
+  else if ("speechSynthesis" in window) speechSynthesis.cancel();
 };
 class Player {
   constructor(story, canvas, root) {
@@ -937,13 +946,7 @@ function renderFeed() {
           const ext = blob.type.includes("mp4") ? "mp4" : "webm";
           const TR = { ç: "c", ğ: "g", ı: "i", ö: "o", ş: "s", ü: "u", ä: "ae", ß: "ss", Ç: "C", Ğ: "G", İ: "I", Ö: "O", Ş: "S", Ü: "U", Ä: "Ae" };
           const name = (story.title || "short").replace(/[çğıöşüäßÇĞİÖŞÜÄ]/g, (c) => TR[c]).normalize("NFD").replace(/[^A-Za-z0-9 _-]/g, "").trim().replace(/\s+/g, "-") || "short";
-          const u = URL.createObjectURL(blob);
-          const a = Object.assign(document.createElement("a"), { href: u, download: "".concat(name, ".").concat(ext) });
-          document.body.append(a);
-          a.click();
-          a.remove();
-          setTimeout(() => URL.revokeObjectURL(u), 1e4);
-          toast(T("saved"));
+          await saveVideo(blob, "".concat(name, ".").concat(ext), story.title);
         } catch (err) {
           toast(err.message || String(err));
         }
@@ -953,6 +956,32 @@ function renderFeed() {
     };
     io.observe(el);
   }
+}
+function blobToBase64(blob) {
+  return new Promise((res, rej) => {
+    const r = new FileReader();
+    r.onload = () => res(String(r.result).split(",")[1]);
+    r.onerror = rej;
+    r.readAsDataURL(blob);
+  });
+}
+async function saveVideo(blob, filename, title) {
+  if (NativeFS && NativeShare) {
+    const data = await blobToBase64(blob);
+    const { uri } = await NativeFS.writeFile({ path: filename, data, directory: "CACHE" });
+    try {
+      await NativeShare.share({ title: title || filename, files: [uri] });
+    } catch (e) {
+    }
+    return;
+  }
+  const u = URL.createObjectURL(blob);
+  const a = Object.assign(document.createElement("a"), { href: u, download: filename });
+  document.body.append(a);
+  a.click();
+  a.remove();
+  setTimeout(() => URL.revokeObjectURL(u), 1e4);
+  toast(T("saved"));
 }
 const composer = $("composer"), statusEl = $("status");
 let mode = "voice";
@@ -984,7 +1013,7 @@ $("cancel").onclick = () => {
   resetRec();
   composer.hidden = true;
 };
-const SR = window.SpeechRecognition || window.webkitSpeechRecognition;
+const SR = NativeSR ? true : window.SpeechRecognition || window.webkitSpeechRecognition;
 let rec = null, recStream = null, recChunks = [], recStart = 0, recTimer = null, recBlob = null, recDur = 0;
 let sr = null, segs = [], segStartAt = null, wantSR = false;
 function resetRec() {
@@ -996,7 +1025,64 @@ function resetRec() {
   $("preview").removeAttribute("src");
   $("timer").textContent = "0:00 / 3:00";
 }
+let nativeCur = "", nativeCurStart = null, nativeSubs = [];
+function flushNative() {
+  const text = nativeCur.trim();
+  if (text) {
+    const now = (performance.now() - recStart) / 1e3;
+    segs.push({ text, start: nativeCurStart != null ? nativeCurStart : Math.max(0, now - 2), end: now });
+    $("story").value = segs.map((x) => x.text).join(" ");
+  }
+  nativeCur = "";
+  nativeCurStart = null;
+  $("live").textContent = "";
+}
+async function startNativeSR() {
+  try {
+    const perm = await NativeSR.requestPermissions();
+    if (perm.speechRecognition !== "granted") {
+      statusEl.textContent = T("noSR");
+      return;
+    }
+    nativeSubs.push(await NativeSR.addListener("partialResults", (d) => {
+      const t = d.matches && d.matches[0] || "";
+      if (t && nativeCurStart === null) nativeCurStart = Math.max(0, (performance.now() - recStart) / 1e3 - 1);
+      nativeCur = t;
+      $("live").textContent = t;
+    }));
+    nativeSubs.push(await NativeSR.addListener("listeningState", (d) => {
+      if (d.status === "stopped") {
+        flushNative();
+        if (wantSR) setTimeout(() => {
+          if (wantSR) NativeSR.start({ language: LANGS[$("storyLang").value].speech, partialResults: true, popup: false }).catch(() => {
+          });
+        }, 150);
+      }
+    }));
+    await NativeSR.start({ language: LANGS[$("storyLang").value].speech, partialResults: true, popup: false });
+  } catch (e) {
+    statusEl.textContent = T("noSR");
+  }
+}
+async function stopNativeSR() {
+  try {
+    await NativeSR.stop();
+  } catch (e) {
+  }
+  flushNative();
+  for (const h of nativeSubs) {
+    try {
+      await h.remove();
+    } catch (e) {
+    }
+  }
+  nativeSubs = [];
+}
 function startSR() {
+  if (NativeSR) {
+    startNativeSR();
+    return;
+  }
   if (!SR) return;
   sr = new SR();
   sr.lang = LANGS[$("storyLang").value].speech;
@@ -1072,9 +1158,12 @@ function stopRec() {
   if (!rec || rec.state === "inactive") return;
   clearInterval(recTimer);
   wantSR = false;
-  try {
-    sr == null ? void 0 : sr.stop();
-  } catch (e) {
+  if (NativeSR) stopNativeSR();
+  else {
+    try {
+      sr == null ? void 0 : sr.stop();
+    } catch (e) {
+    }
   }
   rec.stop();
   $("recBtn").textContent = "🎙️";
@@ -1182,7 +1271,7 @@ $("edSave").onclick = async () => {
   editing = null;
   renderFeed();
 };
-if ("speechSynthesis" in window) speechSynthesis.getVoices();
+if (!NativeTTS && "speechSynthesis" in window) speechSynthesis.getVoices();
 applyUI();
 setMode(mode);
 DB.all().then((list) => {

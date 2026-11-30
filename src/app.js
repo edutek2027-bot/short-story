@@ -1,4 +1,9 @@
 "use strict";
+// ================= Telefon uygulaması (Capacitor) köprüsü =================
+const NATIVE = !!(window.Capacitor && window.Capacitor.isNativePlatform && window.Capacitor.isNativePlatform());
+const regPlugin = (window.capacitorExports && window.capacitorExports.registerPlugin) || (window.Capacitor && window.Capacitor.registerPlugin);
+const plug = (n) => (NATIVE && regPlugin ? regPlugin(n) : null);
+const NativeTTS = plug("TextToSpeech"), NativeSR = plug("SpeechRecognition"), NativeFS = plug("Filesystem"), NativeShare = plug("Share");
 const W = 720, H = 1280, MAX_SEC = 180;
 const $ = (id) => document.getElementById(id);
 const feed = $("feed");
@@ -291,6 +296,7 @@ function draw(ctx, story, idx, p, clock, img, lang, rest) {
 
 // ================= Okuma sesi (yazılı hikâyeler için) =================
 function speak(text, lang) {
+  if (NativeTTS) return NativeTTS.speak({ text, lang: LANGS[lang].speech, rate: 1.0 }).catch(() => {});
   if (!("speechSynthesis" in window)) return Promise.resolve();
   return new Promise((res) => {
     speechSynthesis.cancel();
@@ -303,7 +309,7 @@ function speak(text, lang) {
     setTimeout(res, 60000);
   });
 }
-const hush = () => { if ("speechSynthesis" in window) speechSynthesis.cancel(); };
+const hush = () => { if (NativeTTS) NativeTTS.stop().catch(() => {}); else if ("speechSynthesis" in window) speechSynthesis.cancel(); };
 
 // ================= Oynatıcı =================
 class Player {
@@ -448,15 +454,29 @@ function renderFeed() {
           const ext = blob.type.includes("mp4") ? "mp4" : "webm";
           const TR = { ç: "c", ğ: "g", ı: "i", ö: "o", ş: "s", ü: "u", ä: "ae", ß: "ss", Ç: "C", Ğ: "G", İ: "I", Ö: "O", Ş: "S", Ü: "U", Ä: "Ae" };
           const name = (story.title || "short").replace(/[çğıöşüäßÇĞİÖŞÜÄ]/g, (c) => TR[c]).normalize("NFD").replace(/[^A-Za-z0-9 _-]/g, "").trim().replace(/\s+/g, "-") || "short";
-          const u = URL.createObjectURL(blob);
-          const a = Object.assign(document.createElement("a"), { href: u, download: `${name}.${ext}` }); document.body.append(a); a.click(); a.remove();
-          setTimeout(() => URL.revokeObjectURL(u), 10000); toast(T("saved"));
+          await saveVideo(blob, `${name}.${ext}`, story.title);
         } catch (err) { toast(err.message || String(err)); }
         b.disabled = false; b.textContent = "⬇️";
       }
     };
     io.observe(el);
   }
+}
+
+// Video kaydet: telefonda paylaş menüsü (Galeriye kaydet, TikTok, Instagram...), web'de indirme
+function blobToBase64(blob) {
+  return new Promise((res, rej) => { const r = new FileReader(); r.onload = () => res(String(r.result).split(",")[1]); r.onerror = rej; r.readAsDataURL(blob); });
+}
+async function saveVideo(blob, filename, title) {
+  if (NativeFS && NativeShare) {
+    const data = await blobToBase64(blob);
+    const { uri } = await NativeFS.writeFile({ path: filename, data, directory: "CACHE" });
+    try { await NativeShare.share({ title: title || filename, files: [uri] }); } catch (e) { /* paylaşım kapatıldı */ }
+    return;
+  }
+  const u = URL.createObjectURL(blob);
+  const a = Object.assign(document.createElement("a"), { href: u, download: filename }); document.body.append(a); a.click(); a.remove();
+  setTimeout(() => URL.revokeObjectURL(u), 10000); toast(T("saved"));
 }
 
 // ================= Yeni hikâye paneli =================
@@ -475,14 +495,41 @@ $("newBtn").onclick = () => { players.forEach((p) => p.pause()); $("storyLang").
 $("cancel").onclick = () => { stopRec(); resetRec(); composer.hidden = true; };
 
 // --- Ses kaydı + konuşmadan yazıya (tarayıcının kendi özelliği) ---
-const SR = window.SpeechRecognition || window.webkitSpeechRecognition;
+const SR = NativeSR ? true : (window.SpeechRecognition || window.webkitSpeechRecognition);
 let rec = null, recStream = null, recChunks = [], recStart = 0, recTimer = null, recBlob = null, recDur = 0;
 let sr = null, segs = [], segStartAt = null, wantSR = false;
 function resetRec() {
   recBlob = null; recDur = 0; segs = []; $("live").textContent = ""; $("preview").hidden = true; $("preview").removeAttribute("src");
   $("timer").textContent = "0:00 / 3:00";
 }
+// Telefonda: işletim sisteminin konuşma tanıması (Android/iOS), internet gerekmeyebilir
+let nativeCur = "", nativeCurStart = null, nativeSubs = [];
+function flushNative() {
+  const text = nativeCur.trim();
+  if (text) { const now = (performance.now() - recStart) / 1000; segs.push({ text, start: nativeCurStart ?? Math.max(0, now - 2), end: now }); $("story").value = segs.map((x) => x.text).join(" "); }
+  nativeCur = ""; nativeCurStart = null; $("live").textContent = "";
+}
+async function startNativeSR() {
+  try {
+    const perm = await NativeSR.requestPermissions();
+    if (perm.speechRecognition !== "granted") { statusEl.textContent = T("noSR"); return; }
+    nativeSubs.push(await NativeSR.addListener("partialResults", (d) => {
+      const t = (d.matches && d.matches[0]) || "";
+      if (t && nativeCurStart === null) nativeCurStart = Math.max(0, (performance.now() - recStart) / 1000 - 1);
+      nativeCur = t; $("live").textContent = t;
+    }));
+    nativeSubs.push(await NativeSR.addListener("listeningState", (d) => {
+      if (d.status === "stopped") { flushNative(); if (wantSR) setTimeout(() => { if (wantSR) NativeSR.start({ language: LANGS[$("storyLang").value].speech, partialResults: true, popup: false }).catch(() => {}); }, 150); }
+    }));
+    await NativeSR.start({ language: LANGS[$("storyLang").value].speech, partialResults: true, popup: false });
+  } catch (e) { statusEl.textContent = T("noSR"); }
+}
+async function stopNativeSR() {
+  try { await NativeSR.stop(); } catch {}
+  flushNative(); for (const h of nativeSubs) { try { await h.remove(); } catch {} } nativeSubs = [];
+}
 function startSR() {
+  if (NativeSR) { startNativeSR(); return; }
   if (!SR) return;
   sr = new SR(); sr.lang = LANGS[$("storyLang").value].speech; sr.continuous = true; sr.interimResults = true;
   sr.onresult = (e) => {
@@ -527,7 +574,8 @@ async function startRec() {
 }
 function stopRec() {
   if (!rec || rec.state === "inactive") return;
-  clearInterval(recTimer); wantSR = false; try { sr?.stop(); } catch {}
+  clearInterval(recTimer); wantSR = false;
+  if (NativeSR) stopNativeSR(); else { try { sr?.stop(); } catch {} }
   rec.stop(); $("recBtn").textContent = "🎙️"; $("recBtn").classList.remove("on"); statusEl.textContent = ""; $("live").textContent = "";
 }
 $("recBtn").onclick = () => { if (rec && rec.state === "recording") stopRec(); else startRec(); };
@@ -585,7 +633,7 @@ $("edSave").onclick = async () => {
 };
 
 // ================= Başlat =================
-if ("speechSynthesis" in window) speechSynthesis.getVoices();
+if (!NativeTTS && "speechSynthesis" in window) speechSynthesis.getVoices();
 applyUI(); setMode(mode);
 DB.all().then((list) => { stories = list.sort((a, b) => b.createdAt - a.createdAt); renderFeed(); });
 renderFeed();

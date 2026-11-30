@@ -1,0 +1,7 @@
+{
+  "appId": "io.github.edutek2027bot.kisahikaye",
+  "appName": "Kısa Hikâye",
+  "webDir": "docs",
+  "android": { "allowMixedContent": false },
+  "ios": { "contentInset": "never" }
+}
