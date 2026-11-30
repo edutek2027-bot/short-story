@@ -1,0 +1,40 @@
+{
+ "stories": [
+  {
+   "id": "ornek-dini",
+   "category": "dini",
+   "lang": "tr",
+   "title": "Gizli Sadaka",
+   "example": true,
+   "createdAt": "2026-11-30T10:00:00Z",
+   "text": "Mahallenin fırıncısı Hasan Usta, her sabah dükkânın kapısına bir sepet ekmek asardı. Sepetin üstünde küçük bir not vardı: \"İhtiyacı olan alsın, borcu yoktur.\"\n\nYıllarca kimse sepeti kimin doldurduğunu bilmedi. Hasan Usta da söylemedi. Bir gün çırağı sordu: \"Usta, neden adını yazmıyorsun? Herkes senin ne kadar iyi biri olduğunu bilsin.\"\n\nHasan Usta un serpilmiş ellerini önlüğüne sildi ve gülümsedi: \"Oğlum, sağ elin verdiğini sol el bilmezse, iyilik gösteriş olmaktan kurtulur. Ekmeği alan utanmaz, veren de büyüklenmez.\"\n\nO günden sonra çırak da her akşam sepete, kimseye söylemeden, bir ekmek fazladan koydu.\n\nİyiliğin en güzeli, karşılık beklemeden ve gösterişsiz yapılanıdır."
+  },
+  {
+   "id": "ornek-etik",
+   "category": "etik",
+   "lang": "tr",
+   "title": "Fazla Para Üstü",
+   "example": true,
+   "createdAt": "2026-11-30T10:01:00Z",
+   "text": "Elif bakkaldan süt aldı ve para üstünü cebine koydu. Eve yürürken saydı: Bakkal Ahmet Amca ona yirmi lira fazla vermişti.\n\nAklından bir an şu geçti: \"Kimse fark etmez. Hem bakkalın parası çok.\"\n\nSonra durdu. Ahmet Amca'nın akşam kasayı sayarken eksik parayı görüp üzüleceğini düşündü. Belki de o parayı kendi cebinden tamamlayacaktı.\n\nElif geri döndü. \"Ahmet Amca, bana fazla para vermişsiniz\" dedi ve yirmi lirayı uzattı.\n\nYaşlı bakkal gözlüğünü düzeltti, şaşırdı, sonra gülümsedi: \"Kızım, bu yirmi lira değil, bu güven. Ve güven, kasadaki bütün paradan değerlidir.\"\n\nDürüstlük, kimse görmediğinde de doğru olanı yapmaktır."
+  },
+  {
+   "id": "ornek-egitim",
+   "category": "egitim",
+   "lang": "tr",
+   "title": "Çömlekçinin Çırağı",
+   "example": true,
+   "createdAt": "2026-11-30T10:02:00Z",
+   "text": "Genç Kerem, çömlekçi ustanın yanında çırak olarak çalışmaya başladı. İlk gün yaptığı vazo çarkın üstünde yamuldu ve çöktü. İkinci gün de, üçüncü gün de aynısı oldu.\n\nKerem çamurlu ellerine bakıp \"Ben bu işi beceremiyorum\" dedi.\n\nUsta, rafta duran yüzlerce kırık parçayı gösterdi. \"Bunlar benim ilk yılımdan kalma. Hepsini saklıyorum. Çünkü her biri bana bir şey öğretti: kimi çamurun fazla ıslak olduğunu, kimi ellerimin fazla sert bastığını.\"\n\nKerem o gün çöken vazoyu atmadı. Neden çöktüğünü düşündü ve yeniden denedi.\n\nBir ay sonra çarkın üstünde ilk düzgün vazosu duruyordu.\n\nHata yapmak öğrenmenin parçasıdır. Önemli olan, hatadan ders alıp yeniden denemektir."
+  },
+  {
+   "id": "ornek-sosyal",
+   "category": "sosyal",
+   "lang": "tr",
+   "title": "Apartmanın Bahçesi",
+   "example": true,
+   "createdAt": "2026-11-30T10:03:00Z",
+   "text": "Bizim apartmanın arka bahçesi yıllardır çöplük gibiydi. Herkes şikâyet ediyor, ama kimse bir şey yapmıyordu. \"Yönetici halletsin\" diyordu biri, \"Belediye gelsin\" diyordu öteki.\n\nBir cumartesi sabahı emekli öğretmen Ayşe Hanım eline bir eldiven ve bir torba aldı, tek başına bahçeyi toplamaya başladı.\n\nÖnce karşı daireden bir çocuk geldi yardım etmeye. Sonra annesi. Öğlene doğru on iki kişi olmuşlardı. Biri fide getirdi, biri bank tamir etti, biri herkese çay demledi.\n\nAkşam olduğunda bahçe tanınmayacak hâldeydi. Ama asıl değişen bahçe değildi: Yıllardır selamlaşmayan komşular aynı bankta oturup sohbet ediyordu.\n\nBir toplumu değiştirmek bazen tek bir kişinin ilk adımı atmasıyla başlar."
+  }
+ ]
+}
