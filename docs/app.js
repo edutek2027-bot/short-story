@@ -18,7 +18,7 @@
 
   // ---------- Arayüz metinleri (TR / DE / EN) ----------
   var T = {
-    tr: { writeTab: "Yaz", writeTitle: "Hikâyeni paylaş", writeHint: "Senin de anlatacak bir hikâyen mi var? Yaz ve gönder. Uygun bulunursa uygulamada yayınlanır.", yourName: "Adın (isteğe bağlı)", storyTitle: "Başlık", storyText: "Hikâyen", send: "📨 Gönder", sent: "E-posta uygulaman açıldı. Göndermek için orada \"Gönder\"e bas. Teşekkürler! 💙", needText: "Lütfen başlık ve hikâye yaz.", home: "Ana Sayfa", shorts: "Shorts", stories: "Hikâyeler", settings: "Ayarlar", hello: "Merhaba 👋", greet: "Bugün seni güzel bir hikâye bekliyor.",
+    tr: { home: "Ana Sayfa", shorts: "Shorts", stories: "Hikâyeler", settings: "Ayarlar", hello: "Merhaba 👋", greet: "Bugün seni güzel bir hikâye bekliyor.",
       tag: "Kısa hikâyeler, büyük dersler", today: "☀️ Günün hikâyesi", read: "📖 Oku", listen: "🔊 Dinle", watch: "▶ İzle", watchShort: "▶ Short", all: "Tümü →",
       newStories: "Yeni hikâyeler", min: "{n} dk okuma", audio: "🎙️ Sesli hikâye", short: "🎬 Short", listenBtn: "🔊 Sesli dinle", stop: "⏹ Durdur",
       back: "← Geri", share: "🔗 Paylaş", info: "ℹ️ Hikâye bilgisi", topic: "Konu", lang: "Dil", date: "Tarih", length: "Süre", minutes: "{n} dk",
@@ -27,7 +27,7 @@
       installHow: "iPhone: Safari'de Paylaş ⬆️ → \"Ana Ekrana Ekle\". Android: Chrome menüsü ⋮ → \"Ana ekrana ekle\". Böylece Stories bir uygulama gibi açılır.",
       about: "💛 Hakkında", aboutText: "Etik, eğitim, sosyal, dini ve ahlaki konularda kısa, düşündüren ve motive eden hikâyeler. Okuyabilir, dinleyebilir ya da short olarak izleyebilirsin.",
       installTip: "Stories'i ana ekranına ekle, uygulama gibi açılsın.", installIos: "Uygulama gibi kullanmak için: Paylaş ⬆️ → \"Ana Ekrana Ekle\"." },
-    de: { writeTab: "Schreiben", writeTitle: "Teile deine Geschichte", writeHint: "Hast du auch eine Geschichte zu erzählen? Schreib sie und sende sie ab. Wenn sie passt, wird sie in der App veröffentlicht.", yourName: "Dein Name (optional)", storyTitle: "Titel", storyText: "Deine Geschichte", send: "📨 Senden", sent: "Deine E-Mail-App wurde geöffnet. Tippe dort auf „Senden“. Danke! 💙", needText: "Bitte Titel und Geschichte eingeben.", home: "Start", shorts: "Shorts", stories: "Geschichten", settings: "Einstellungen", hello: "Hallo 👋", greet: "Heute wartet eine schöne Geschichte auf dich.",
+    de: { home: "Start", shorts: "Shorts", stories: "Geschichten", settings: "Einstellungen", hello: "Hallo 👋", greet: "Heute wartet eine schöne Geschichte auf dich.",
       tag: "Kurze Geschichten, große Lehren", today: "☀️ Geschichte des Tages", read: "📖 Lesen", listen: "🔊 Anhören", watch: "▶ Ansehen", watchShort: "▶ Short", all: "Alle →",
       newStories: "Neue Geschichten", min: "{n} Min. Lesezeit", audio: "🎙️ Hörgeschichte", short: "🎬 Short", listenBtn: "🔊 Vorlesen", stop: "⏹ Stopp",
       back: "← Zurück", share: "🔗 Teilen", info: "ℹ️ Über diese Geschichte", topic: "Thema", lang: "Sprache", date: "Datum", length: "Dauer", minutes: "{n} Min.",
@@ -36,7 +36,7 @@
       installHow: "iPhone: In Safari Teilen ⬆️ → „Zum Home-Bildschirm“. Android: Chrome-Menü ⋮ → „Zum Startbildschirm hinzufügen“. Dann öffnet sich Stories wie eine App.",
       about: "💛 Über", aboutText: "Kurze, nachdenkliche und motivierende Geschichten über Ethik, Bildung, Gesellschaft, Glaube und Moral. Lesen, anhören oder als Short ansehen.",
       installTip: "Füge Stories zum Startbildschirm hinzu – wie eine App.", installIos: "Wie eine App nutzen: Teilen ⬆️ → „Zum Home-Bildschirm“." },
-    en: { writeTab: "Write", writeTitle: "Share your story", writeHint: "Do you have a story to tell? Write it and send it. If it fits, it will be published in the app.", yourName: "Your name (optional)", storyTitle: "Title", storyText: "Your story", send: "📨 Send", sent: "Your email app has opened. Tap \"Send\" there. Thank you! 💙", needText: "Please enter a title and your story.", home: "Home", shorts: "Shorts", stories: "Stories", settings: "Settings", hello: "Hello 👋", greet: "A beautiful story is waiting for you today.",
+    en: { home: "Home", shorts: "Shorts", stories: "Stories", settings: "Settings", hello: "Hello 👋", greet: "A beautiful story is waiting for you today.",
       tag: "Short stories, big lessons", today: "☀️ Story of the day", read: "📖 Read", listen: "🔊 Listen", watch: "▶ Watch", watchShort: "▶ Short", all: "All →",
       newStories: "New stories", min: "{n} min read", audio: "🎙️ Audio story", short: "🎬 Short", listenBtn: "🔊 Listen", stop: "⏹ Stop",
       back: "← Back", share: "🔗 Share", info: "ℹ️ About this story", topic: "Topic", lang: "Language", date: "Date", length: "Length", minutes: "{n} min",
@@ -74,12 +74,12 @@
   var splash = $("splash");
   (function () {
     var title = $("splashTitle"), txt = title.textContent; title.textContent = "";
-    for (var i = 0; i < txt.length; i++) { var sp = el("span", "", txt[i] === " " ? " " : txt[i]); sp.style.animationDelay = (1.2 + i * 0.06) + "s"; title.appendChild(sp); }
+    for (var i = 0; i < txt.length; i++) { var sp = el("span", "", txt[i] === " " ? " " : txt[i]); sp.style.animationDelay = (1.9 + i * 0.07) + "s"; title.appendChild(sp); }
     $("splashTag").textContent = t("tag");
   })();
   function hideSplash() { if (splash.classList.contains("done")) return; splash.classList.add("done"); setTimeout(function () { splash.hidden = true; }, 650); }
   splash.addEventListener("click", hideSplash);
-  setTimeout(hideSplash, window.matchMedia("(prefers-reduced-motion: reduce)").matches ? 700 : 3000);
+  setTimeout(hideSplash, window.matchMedia("(prefers-reduced-motion: reduce)").matches ? 700 : 3300);
 
   // =====================================================================
   //  DİL
@@ -382,25 +382,6 @@
   }
 
 
-  // =====================================================================
-  //  HİKÂYENİ YAZ (kullanıcı gönderimi → kurucuya e-posta)
-  // =====================================================================
-  // Adresi kurucu, stüdyodan kendisi girer (stories/index.json → submitEmail). Yoksa telefonun paylaş menüsü açılır.
-  var SUBMIT_EMAIL = "";
-  ["wName", "wTitle", "wText"].forEach(function (id) {
-    var f = $(id), v = store("ss:draft:" + id); if (v) f.value = v;
-    f.addEventListener("input", function () { store("ss:draft:" + id, f.value); });
-  });
-  $("writeForm").addEventListener("submit", function (e) {
-    e.preventDefault();
-    var name = $("wName").value.trim(), title = $("wTitle").value.trim(), text = $("wText").value.trim(), msg = $("wMsg");
-    if (!title || !text) { msg.className = "wmsg err"; msg.textContent = t("needText"); return; }
-    var body = text + "\n\n— " + (name || "?") + " · " + (LANGNAME[ui] || ui);
-    if (SUBMIT_EMAIL) location.href = "mailto:" + SUBMIT_EMAIL + "?subject=" + encodeURIComponent("Stories: " + title) + "&body=" + encodeURIComponent(body);
-    else if (navigator.share) { navigator.share({ title: title, text: title + "\n\n" + body }).catch(function () {}); }
-    msg.className = "wmsg ok"; msg.textContent = SUBMIT_EMAIL ? t("sent") : "💙";
-  });
-
   // ---------- Paylaş ----------
   function share(s, prefix) {
     var url = location.origin + location.pathname + "#" + (prefix || (s.video ? "shorts-" : "oku-")) + s.id;
@@ -412,7 +393,7 @@
   // =====================================================================
   //  YÖNLENDİRME
   // =====================================================================
-  var VIEWS = { home: "vHome", shorts: "vShorts", stories: "vStories", read: "vRead", write: "vWrite", settings: "vSettings" };
+  var VIEWS = { home: "vHome", shorts: "vShorts", stories: "vStories", read: "vRead", settings: "vSettings" };
   function show(view) {
     Object.keys(VIEWS).forEach(function (k) { $(VIEWS[k]).hidden = k !== view; });
     var tab = view === "read" ? (readBackHash.indexOf("shorts") === 0 ? "shorts" : readBackHash ? "stories" : "home") : view;
@@ -424,7 +405,6 @@
     var h = decodeURIComponent(location.hash.replace(/^#/, "")), m;
     if (h === "yonetici") { history.replaceState(null, "", location.pathname); h = ""; }
     if (h === "ayarlar") { show("settings"); return; }
-    if (h === "yaz") { show("write"); return; }
     if (!loaded) return;
     if ((m = /^(?:oku|s)-(.+)$/.exec(h)) && byId[m[1]]) { var st = byId[m[1]]; if (st.lang && st.lang !== ui && T[st.lang]) setLang(st.lang); renderRead(st); show("read"); return; }
     if ((m = /^shorts(?:-(.+))?$/.exec(h))) {
