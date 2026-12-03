@@ -8,10 +8,10 @@
   var INDEX_PATH = "docs/stories/index.json";
   var MAX_VIDEO_MB = 40, MAX_AUDIO_MB = 20;
   var CATS = [
-    { id: "etik", icon: "⚖️", c: ["#5eead4", "#14b8a6", "#0e7490"], name: { tr: "Etik", de: "Ethik", en: "Ethics" } },
-    { id: "egitim", icon: "🎓", c: ["#93c5fd", "#3b82f6", "#6d28d9"], name: { tr: "Eğitim", de: "Bildung", en: "Education" } },
-    { id: "sosyal", icon: "🤝", c: ["#fdba74", "#f97316", "#e11d48"], name: { tr: "Sosyal", de: "Gesellschaft", en: "Social" } },
-    { id: "dini", icon: "🕊️", c: ["#86efac", "#22c55e", "#0f766e"], name: { tr: "Dini ve Ahlaki", de: "Glaube & Moral", en: "Faith & Morals" } }
+    { id: "etik", icon: "⚖️", c: ["#fde68a", "#f59e0b", "#b45309"], name: { tr: "Etik", de: "Ethik", en: "Ethics" } },
+    { id: "egitim", icon: "🎓", c: ["#bbf7d0", "#22c55e", "#166534"], name: { tr: "Eğitim", de: "Bildung", en: "Education" } },
+    { id: "sosyal", icon: "🤝", c: ["#d9f99d", "#84cc16", "#3f6212"], name: { tr: "Sosyal", de: "Gesellschaft", en: "Social" } },
+    { id: "dini", icon: "🕊️", c: ["#a7f3d0", "#10b981", "#065f46"], name: { tr: "Dini ve Ahlaki", de: "Glaube & Moral", en: "Faith & Morals" } }
   ];
   var VOICE = { tr: "tr-TR", de: "de-DE", en: "en-US", ar: "ar-SA" };
   var LANGNAME = { tr: "Türkçe", de: "Deutsch", en: "English", ar: "العربية" };
@@ -53,7 +53,7 @@
   if (!T[ui]) ui = "tr";
   function t(k, n) { var s = (T[ui][k] != null ? T[ui][k] : T.tr[k]) || k; return n != null ? s.replace("{n}", n) : s; }
 
-  function cat(id) { for (var i = 0; i < CATS.length; i++) if (CATS[i].id === id) return CATS[i]; return { id: id, icon: "📖", c: ["#fdba74", "#ff5a6e", "#7c5cff"], name: { tr: id, de: id, en: id } }; }
+  function cat(id) { for (var i = 0; i < CATS.length; i++) if (CATS[i].id === id) return CATS[i]; return { id: id, icon: "📖", c: ["#bbf7d0", "#22c55e", "#166534"], name: { tr: id, de: id, en: id } }; }
   function catName(c) { return c.name[ui] || c.name.tr; }
   function catBg(c) { return "radial-gradient(90% 60% at 80% 10%, rgba(255,255,255,.45), rgba(255,255,255,0) 60%), linear-gradient(155deg, " + c.c[0] + " 0%, " + c.c[1] + " 50%, " + c.c[2] + " 100%)"; }
   function el(tag, cls, text) { var e = document.createElement(tag); if (cls) e.className = cls; if (text != null) e.textContent = text; return e; }
@@ -74,7 +74,7 @@
   var splash = $("splash");
   (function () {
     var title = $("splashTitle"), txt = title.textContent; title.textContent = "";
-    for (var i = 0; i < txt.length; i++) { var sp = el("span", "", txt[i] === " " ? " " : txt[i]); sp.style.animationDelay = (1.9 + i * 0.07) + "s"; title.appendChild(sp); }
+    for (var i = 0; i < txt.length; i++) { var sp = el("span", "", txt[i] === " " ? " " : txt[i]); sp.style.animationDelay = (2.0 + i * 0.07) + "s"; title.appendChild(sp); }
     $("splashTag").textContent = t("tag");
   })();
   function hideSplash() { if (splash.classList.contains("done")) return; splash.classList.add("done"); setTimeout(function () { splash.hidden = true; }, 650); }
