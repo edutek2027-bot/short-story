@@ -1,0 +1,98 @@
+<!doctype html>
+<html lang="tr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>Kurucu stüdyosu</title>
+<meta name="robots" content="noindex">
+<meta name="description" content="Kısa hikâyeler, büyük dersler. Türkçe, Deutsch, English.">
+<meta name="theme-color" content="#ff7a59">
+<link rel="icon" href="icon-192.png">
+<link rel="apple-touch-icon" href="apple-touch-icon.png">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="default">
+<meta name="apple-mobile-web-app-title" content="Short Story">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,600;9..144,800&family=Literata:opsz,wght@7..72,400;7..72,700&family=Nunito:wght@500;700;800&display=swap">
+<link rel="stylesheet" href="style.css?v=3">
+</head>
+<body class="studio">
+<!-- ===== Kurucu stüdyosu (gizli, sadece #yonetici ile) ===== -->
+<div id="admin" class="admin">
+  <div class="admin-inner">
+    <div class="admin-head">
+      <a href="./" class="back">← Uygulamaya dön</a>
+      <div class="badge">🔒 Sadece kurucu</div>
+      <h2>Kurucu stüdyosu</h2>
+    </div>
+
+    <section id="loginBox" class="card">
+      <h3>Giriş</h3>
+      <p class="hint">İçerik eklemek için bir kerelik GitHub anahtarı gerekiyor. Anahtar sadece bu cihazda saklanır.</p>
+      <ol class="hint steps">
+        <li><a href="https://github.com/settings/personal-access-tokens/new" target="_blank" rel="noopener">Bu linki aç</a> (GitHub'a giriş yapılı olmalı).</li>
+        <li><b>Token name:</b> short-story yaz. <b>Expiration:</b> istediğin süreyi seç.</li>
+        <li><b>Repository access:</b> "Only select repositories" → <b>short-story</b> seç.</li>
+        <li><b>Permissions → Repository permissions → Contents:</b> "Read and write" seç.</li>
+        <li>En altta <b>Generate token</b>'a bas, çıkan anahtarı kopyala ve aşağıya yapıştır.</li>
+      </ol>
+      <input id="token" type="password" placeholder="github_pat_..." autocomplete="off">
+      <button id="loginBtn" type="button">Giriş yap</button>
+      <p id="loginMsg" class="msg"></p>
+    </section>
+
+    <section id="formBox" class="card" hidden>
+      <h3>Yeni içerik</h3>
+      <div class="kind" role="radiogroup" aria-label="İçerik türü">
+        <button type="button" data-kind="story" aria-pressed="true">📖 Hikâye (yazı / ses)</button>
+        <button type="button" data-kind="short" aria-pressed="false">🎬 Short (video)</button>
+      </div>
+      <p id="kindHint" class="hint"></p>
+      <label class="field">Başlık
+        <input id="fTitle" type="text" maxlength="80" placeholder="Başlık">
+      </label>
+      <div class="two">
+        <label class="field">Konu <span class="opt">(kullanıcı hikâye bilgisinde görür)</span>
+          <select id="fCat"></select>
+        </label>
+        <label class="field">Dil
+          <select id="fLang">
+            <option value="tr">Türkçe</option><option value="de">Deutsch</option><option value="en">English</option>
+          </select>
+        </label>
+      </div>
+
+      <div id="videoField" class="field" hidden>Video <span class="opt">en fazla 3 dk / 40 MB</span>
+        <label class="ghost filebtn">🎬 Video seç veya çek<input id="fVideo" type="file" accept="video/*" hidden></label>
+        <video id="videoPrev" controls playsinline hidden></video>
+      </div>
+
+      <label class="field"><span id="textLabel">Hikâye metni</span>
+        <textarea id="fText" rows="9" placeholder="Hikâyeyi buraya yaz..."></textarea>
+      </label>
+
+      <div id="audioField" class="field">Kendi sesinle anlatım <span class="opt">isteğe bağlı</span>
+        <div class="row">
+          <button id="recBtn" type="button" class="ghost">🎙️ Sesini kaydet</button>
+          <label class="ghost filebtn">📁 Ses dosyası seç<input id="fAudio" type="file" accept="audio/*" hidden></label>
+        </div>
+        <div id="recInfo" class="hint"></div>
+        <audio id="audioPrev" controls hidden></audio>
+      </div>
+
+      <button id="publishBtn" type="button" class="big">Yayınla</button>
+      <p id="pubMsg" class="msg"></p>
+    </section>
+
+    <section id="listBox" class="card" hidden>
+      <h3>Yayındaki içerikler</h3>
+      <div id="adminList" class="alist"></div>
+      <button id="logoutBtn" type="button" class="ghost small">Bu cihazdan çıkış yap</button>
+    </section>
+  </div>
+</div>
+
+<script src="studio.js?v=1"></script>
+</body>
+</html>

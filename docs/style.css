@@ -234,3 +234,4 @@ button.small { align-self: center; padding: 8px 14px; font-size: 13px; }
 .aitem .t { min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; font-weight: 700; }
 .aitem .s { color: var(--muted); font-size: 12px; font-weight: 500; }
 .aitem button { padding: 8px 12px; font-size: 13px; }
+body.studio { overflow: auto; background: #14121f; }
