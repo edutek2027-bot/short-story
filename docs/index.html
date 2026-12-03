@@ -3,19 +3,19 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
-<title>Short Story</title>
+<title>Stories</title>
 <meta name="description" content="Kısa hikâyeler, büyük dersler. Türkçe, Deutsch, English.">
-<meta name="theme-color" content="#ff7a59">
+<meta name="theme-color" content="#2563eb">
 <link rel="manifest" href="manifest.webmanifest">
-<link rel="icon" href="icon-192.png">
+<link rel="icon" href="logo.png">
 <link rel="apple-touch-icon" href="apple-touch-icon.png">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-status-bar-style" content="default">
-<meta name="apple-mobile-web-app-title" content="Short Story">
+<meta name="apple-mobile-web-app-title" content="Stories">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,600;9..144,800&family=Literata:opsz,wght@7..72,400;7..72,700&family=Nunito:wght@500;700;800&display=swap">
-<link rel="stylesheet" href="style.css?v=3">
+<link rel="stylesheet" href="style.css?v=5">
 </head>
 <body>
 
@@ -27,7 +27,7 @@
     <div class="leaf f1"></div><div class="leaf f2"></div><div class="leaf f3"></div>
     <div class="spark s1">✦</div><div class="spark s2">✦</div><div class="spark s3">✧</div><div class="spark s4">✦</div>
   </div>
-  <div id="splashTitle" class="splash-title">Short Story</div>
+  <div id="splashTitle" class="splash-title">Stories</div>
   <div id="splashTag" class="splash-tag">Kısa hikâyeler, büyük dersler</div>
 </div>
 
@@ -37,12 +37,11 @@
   <!-- Ana Sayfa -->
   <section id="vHome" class="view scroll">
     <header class="apphead">
-      <div class="brand"><img src="icon-192.png" alt=""><span>Short Story</span></div>
+      <div class="brand"><img src="logo.png" alt=""><span>Stories</span></div>
       <div class="langsw" role="group" aria-label="Dil / Sprache / Language">
         <button type="button" data-lang="tr">TR</button><button type="button" data-lang="de">DE</button><button type="button" data-lang="en">EN</button>
       </div>
     </header>
-    <p class="greet"><b data-t="hello"></b> <span data-t="greet"></span></p>
     <div id="hero"></div>
 
     <div class="sec-row"><h3 class="sec" data-t="shorts"></h3><a href="#shorts" class="more" data-t="all"></a></div>
@@ -69,6 +68,19 @@
     <article id="article"></article>
   </section>
 
+  <!-- Hikâyeni yaz (kullanıcı) -->
+  <section id="vWrite" class="view scroll" hidden>
+    <header class="pagehead"><h2 data-t="writeTitle"></h2></header>
+    <p class="hint lead" data-t="writeHint"></p>
+    <form id="writeForm" class="set wform" novalidate>
+      <label class="field"><span data-t="yourName"></span><input id="wName" type="text" maxlength="60" autocomplete="name"></label>
+      <label class="field"><span data-t="storyTitle"></span><input id="wTitle" type="text" maxlength="80"></label>
+      <label class="field"><span data-t="storyText"></span><textarea id="wText" rows="8"></textarea></label>
+      <button id="wSend" type="submit" data-t="send"></button>
+      <p id="wMsg" class="wmsg"></p>
+    </form>
+  </section>
+
   <!-- Ayarlar -->
   <section id="vSettings" class="view scroll" hidden>
     <header class="pagehead"><h2 data-t="settings"></h2></header>
@@ -87,7 +99,7 @@
     <div class="set">
       <h4 data-t="about"></h4>
       <p class="hint" data-t="aboutText"></p>
-      <p id="version" class="version">Short Story · 2.0</p>
+      <p id="version" class="version">Stories · 3.0</p>
     </div>
   </section>
 
@@ -96,6 +108,7 @@
     <a href="#" data-tab="home"><span class="i">🏠</span><span data-t="home"></span></a>
     <a href="#shorts" data-tab="shorts"><span class="i">▶️</span><span data-t="shorts"></span></a>
     <a href="#hikayeler" data-tab="stories"><span class="i">📖</span><span data-t="stories"></span></a>
+    <a href="#yaz" data-tab="write"><span class="i">✍️</span><span data-t="writeTab"></span></a>
     <a href="#ayarlar" data-tab="settings"><span class="i">⚙️</span><span data-t="settings"></span></a>
   </nav>
 
@@ -106,6 +119,6 @@
   </div>
 </div>
 
-<script src="app.js?v=4"></script>
+<script src="app.js?v=5"></script>
 </body>
 </html>

@@ -1,4 +1,4 @@
-# 📖 Short Story
+# 📖 Stories
 
 ## 👉 [UYGULAMAYI AÇMAK İÇİN BURAYA TIKLA](https://edutek2027-bot.github.io/short-story/docs/)
 

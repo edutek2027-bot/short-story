@@ -1,4 +1,4 @@
-/* Short Story — Kurucu stüdyosu (uygulamadan ayrı sayfa). */
+/* Stories — Kurucu stüdyosu (uygulamadan ayrı sayfa). */
 (function () {
   "use strict";
   var REPO_OWNER = "edutek2027-bot", REPO_NAME = "short-story", BRANCH = "claude/friendly-brahmagupta-hh5h5j";
@@ -69,7 +69,7 @@
 
   function refreshAdmin() {
     var logged = !!token();
-    $("loginBox").hidden = logged; $("formBox").hidden = !logged; $("listBox").hidden = !logged;
+    $("loginBox").hidden = logged; $("formBox").hidden = !logged; $("listBox").hidden = !logged; $("mailBox").hidden = !logged;
     if (logged) renderAdminList();
   }
   $("loginBtn").onclick = function () {
@@ -186,5 +186,15 @@
     }).catch(function (e) { box.innerHTML = ""; box.appendChild(el("p", "msg err", e.message)); });
   }
 
+  $("mailSave").onclick = function () {
+    var v = $("mailInput").value.trim(), m = $("mailMsg");
+    if (v && !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(v)) { m.className = "msg err"; m.textContent = "Geçerli bir e-posta yaz."; return; }
+    m.className = "msg"; m.textContent = "Kaydediliyor…";
+    writeIndex(function (d) { if (v) d.submitEmail = v; else delete d.submitEmail; }, "Gönderim e-postası güncellendi")
+      .then(function () { m.textContent = "✅ Kaydedildi. 1–2 dakika içinde geçerli olur."; })
+      .catch(function (e) { m.className = "msg err"; m.textContent = e.message; });
+  };
+  var _ra = renderAdminList;
+  renderAdminList = function () { readIndex().then(function (ix) { if (!$("mailInput").value) $("mailInput").value = ix.data.submitEmail || ""; }).catch(function () {}); _ra(); };
   refreshAdmin();
 })();
