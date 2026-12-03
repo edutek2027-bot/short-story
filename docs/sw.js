@@ -1,5 +1,5 @@
 // Short Story — çevrimdışı açılış için basit önbellek
-var CACHE = "short-story-v7";
+var CACHE = "short-story-v8";
 var SHELL = ["./", "index.html", "style.css", "app.js", "manifest.webmanifest", "icon-192.png", "icon-512.png", "apple-touch-icon.png", "logo.png"];
 
 self.addEventListener("install", function (e) {
@@ -14,7 +14,7 @@ self.addEventListener("activate", function (e) {
 self.addEventListener("fetch", function (e) {
   var req = e.request;
   if (req.method !== "GET" || req.headers.has("range") || new URL(req.url).origin !== location.origin) return;
-  e.respondWith(fetch(req).then(function (res) {
+  e.respondWith(fetch(req, { cache: "no-cache" }).then(function (res) {
     if (res.ok && !/\/stories\/media\//.test(req.url)) { var copy = res.clone(); caches.open(CACHE).then(function (c) { c.put(req, copy); }); }
     return res;
   }).catch(function () {

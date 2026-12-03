@@ -439,7 +439,12 @@
   $("installBtn").onclick = function () { if (!deferredPrompt) return; deferredPrompt.prompt(); deferredPrompt = null; $("installTip").hidden = true; };
   $("installClose").onclick = function () { $("installTip").hidden = true; store("ss:noInstall", "1"); };
   setTimeout(showInstall, 6000);
-  if ("serviceWorker" in navigator) navigator.serviceWorker.register("sw.js").catch(function () {});
+  if ("serviceWorker" in navigator) {
+    // Yeni sürüm yayınlanınca sayfayı bir kez kendiliğinden yenile
+    var hadCtl = !!navigator.serviceWorker.controller, reloaded = false;
+    navigator.serviceWorker.addEventListener("controllerchange", function () { if (hadCtl && !reloaded) { reloaded = true; location.reload(); } });
+    navigator.serviceWorker.register("sw.js", { updateViaCache: "none" }).then(function (r) { r.update(); }).catch(function () {});
+  }
 
   route();
   load();
