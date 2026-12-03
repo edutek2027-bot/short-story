@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <title>Short Story</title>
-<meta name="description" content="Etik, eğitim, sosyal, dini ve ahlaki konularda kısa hikâyeler.">
+<meta name="description" content="Etik, eğitim, sosyal, dini ve ahlaki konularda kısa hikâyeler ve shorts.">
 <meta name="theme-color" content="#0e111c">
 <link rel="manifest" href="manifest.webmanifest">
 <link rel="icon" href="icon-192.png">
@@ -15,17 +15,65 @@
 <meta name="apple-mobile-web-app-title" content="Short Story">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Literata:opsz,wght@7..72,400;7..72,700&family=Inter:wght@400;600;700&display=swap">
-<link rel="stylesheet" href="style.css">
+<link rel="stylesheet" href="style.css?v=2">
 </head>
 <body>
 
-<!-- ===== Okuyucu / izleyici ===== -->
-<div id="viewer">
-  <header class="top">
-    <h1 class="brand">Short Story</h1>
-    <nav id="cats" class="cats" aria-label="Kategoriler"></nav>
-  </header>
-  <main id="feed" class="feed" aria-live="polite"></main>
+<!-- ===== Açılış animasyonu ===== -->
+<div id="splash" class="splash" aria-hidden="true">
+  <div class="book">
+    <div class="page left"></div><div class="spine"></div><div class="page right"></div>
+    <div class="spark s1">✦</div><div class="spark s2">✦</div><div class="spark s3">✧</div>
+  </div>
+  <div class="splash-title">Short Story</div>
+  <div class="splash-tag">Kısa hikâyeler, büyük dersler</div>
+</div>
+
+<!-- ===== Uygulama ===== -->
+<div id="app" class="app">
+
+  <!-- Ana Sayfa -->
+  <section id="vHome" class="view scroll">
+    <header class="apphead"><img src="icon-192.png" alt=""><span>Short Story</span></header>
+    <div id="hero"></div>
+
+    <h3 class="sec">Konular</h3>
+    <div id="catGrid" class="catgrid"></div>
+
+    <div class="sec-row"><h3 class="sec">Shorts</h3><a href="#shorts" class="more">Tümü →</a></div>
+    <div id="shortRow" class="shortrow"></div>
+
+    <div class="sec-row"><h3 class="sec">Son hikâyeler</h3><a href="#hikayeler" class="more">Tümü →</a></div>
+    <div id="latest" class="list"></div>
+
+    <a href="#yonetici" class="founder">🔑 Kurucu girişi</a>
+  </section>
+
+  <!-- Shorts -->
+  <section id="vShorts" class="view shorts" hidden>
+    <div id="shortFeed" class="shortfeed"></div>
+  </section>
+
+  <!-- Hikâyeler (blog) -->
+  <section id="vStories" class="view scroll" hidden>
+    <header class="apphead"><span>Hikâyeler</span></header>
+    <nav id="chips" class="chips" aria-label="Konular"></nav>
+    <div id="storyList" class="list"></div>
+  </section>
+
+  <!-- Okuma sayfası -->
+  <section id="vRead" class="view scroll reader" hidden>
+    <div class="readbar"><button id="readBack" type="button" class="ghost">← Geri</button><button id="readShare" type="button" class="ghost">🔗 Paylaş</button></div>
+    <article id="article"></article>
+  </section>
+
+  <!-- Alt menü -->
+  <nav id="tabbar" class="tabbar" aria-label="Menü">
+    <a href="#" data-tab="home"><span class="i">🏠</span><span>Ana Sayfa</span></a>
+    <a href="#shorts" data-tab="shorts"><span class="i">▶️</span><span>Shorts</span></a>
+    <a href="#hikayeler" data-tab="stories"><span class="i">📖</span><span>Hikâyeler</span></a>
+  </nav>
+
   <div id="installTip" class="install" hidden>
     <span id="installText"></span>
     <button id="installBtn" type="button" hidden>Ekle</button>
@@ -33,17 +81,17 @@
   </div>
 </div>
 
-<!-- ===== Yönetici ===== -->
+<!-- ===== Kurucu (yönetici) ===== -->
 <div id="admin" class="admin" hidden>
   <div class="admin-inner">
     <div class="admin-head">
       <a href="#" class="back">← Uygulamaya dön</a>
-      <h2>Yönetici</h2>
+      <h2>Kurucu paneli</h2>
     </div>
 
     <section id="loginBox" class="card">
       <h3>Giriş</h3>
-      <p class="hint">Hikâye eklemek için bir kerelik GitHub anahtarı gerekiyor. Anahtar sadece bu cihazda saklanır.</p>
+      <p class="hint">İçerik eklemek için bir kerelik GitHub anahtarı gerekiyor. Anahtar sadece bu cihazda saklanır.</p>
       <ol class="hint steps">
         <li><a href="https://github.com/settings/personal-access-tokens/new" target="_blank" rel="noopener">Bu linki aç</a> (GitHub'a giriş yapılı olmalı).</li>
         <li><b>Token name:</b> short-story yaz. <b>Expiration:</b> istediğin süreyi seç.</li>
@@ -57,9 +105,14 @@
     </section>
 
     <section id="formBox" class="card" hidden>
-      <h3>Yeni hikâye</h3>
+      <h3>Yeni içerik</h3>
+      <div class="kind" role="radiogroup" aria-label="İçerik türü">
+        <button type="button" data-kind="story" aria-pressed="true">📖 Hikâye (yazı / ses)</button>
+        <button type="button" data-kind="short" aria-pressed="false">🎬 Short (video)</button>
+      </div>
+      <p id="kindHint" class="hint"></p>
       <label class="field">Başlık
-        <input id="fTitle" type="text" maxlength="80" placeholder="Hikâyenin adı">
+        <input id="fTitle" type="text" maxlength="80" placeholder="Başlık">
       </label>
       <div class="two">
         <label class="field">Konu
@@ -71,11 +124,17 @@
           </select>
         </label>
       </div>
-      <label class="field">Hikâye metni <span class="opt">(video için isteğe bağlı)</span>
-        <textarea id="fText" rows="8" placeholder="Hikâyeyi buraya yaz..."></textarea>
+
+      <div id="videoField" class="field" hidden>Video <span class="opt">en fazla 3 dk / 40 MB</span>
+        <label class="ghost filebtn">🎬 Video seç veya çek<input id="fVideo" type="file" accept="video/*" hidden></label>
+        <video id="videoPrev" controls playsinline hidden></video>
+      </div>
+
+      <label class="field"><span id="textLabel">Hikâye metni</span>
+        <textarea id="fText" rows="9" placeholder="Hikâyeyi buraya yaz..."></textarea>
       </label>
 
-      <div class="field">Ses <span class="opt">(isteğe bağlı)</span>
+      <div id="audioField" class="field">Kendi sesinle anlatım <span class="opt">isteğe bağlı</span>
         <div class="row">
           <button id="recBtn" type="button" class="ghost">🎙️ Sesini kaydet</button>
           <label class="ghost filebtn">📁 Ses dosyası seç<input id="fAudio" type="file" accept="audio/*" hidden></label>
@@ -84,26 +143,18 @@
         <audio id="audioPrev" controls hidden></audio>
       </div>
 
-      <div class="field">Video <span class="opt">(isteğe bağlı, en fazla 3 dk / 40 MB)</span>
-        <div class="row">
-          <label class="ghost filebtn">🎬 Video seç veya çek<input id="fVideo" type="file" accept="video/*" hidden></label>
-          <button id="clearVideo" type="button" class="ghost" hidden>Kaldır</button>
-        </div>
-        <video id="videoPrev" controls playsinline hidden></video>
-      </div>
-
       <button id="publishBtn" type="button" class="big">Yayınla</button>
       <p id="pubMsg" class="msg"></p>
     </section>
 
     <section id="listBox" class="card" hidden>
-      <h3>Yayındaki hikâyeler</h3>
+      <h3>Yayındaki içerikler</h3>
       <div id="adminList" class="alist"></div>
       <button id="logoutBtn" type="button" class="ghost small">Bu cihazdan çıkış yap</button>
     </section>
   </div>
 </div>
 
-<script src="app.js"></script>
+<script src="app.js?v=2"></script>
 </body>
 </html>
