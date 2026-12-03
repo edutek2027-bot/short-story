@@ -4,29 +4,31 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <title>Short Story</title>
-<meta name="description" content="Etik, eğitim, sosyal, dini ve ahlaki konularda kısa hikâyeler ve shorts.">
-<meta name="theme-color" content="#0e111c">
+<meta name="description" content="Kısa hikâyeler, büyük dersler. Türkçe, Deutsch, English.">
+<meta name="theme-color" content="#ff7a59">
 <link rel="manifest" href="manifest.webmanifest">
 <link rel="icon" href="icon-192.png">
 <link rel="apple-touch-icon" href="apple-touch-icon.png">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="mobile-web-app-capable" content="yes">
-<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="apple-mobile-web-app-status-bar-style" content="default">
 <meta name="apple-mobile-web-app-title" content="Short Story">
 <link rel="preconnect" href="https://fonts.googleapis.com">
-<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Literata:opsz,wght@7..72,400;7..72,700&family=Inter:wght@400;600;700&display=swap">
-<link rel="stylesheet" href="style.css?v=2">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,600;9..144,800&family=Literata:opsz,wght@7..72,400;7..72,700&family=Nunito:wght@500;700;800&display=swap">
+<link rel="stylesheet" href="style.css?v=3">
 </head>
 <body>
 
 <!-- ===== Açılış animasyonu ===== -->
 <div id="splash" class="splash" aria-hidden="true">
+  <div class="sun"><div class="rays"></div></div>
   <div class="book">
-    <div class="page left"></div><div class="spine"></div><div class="page right"></div>
-    <div class="spark s1">✦</div><div class="spark s2">✦</div><div class="spark s3">✧</div>
+    <div class="cover-l"></div><div class="cover-r"></div>
+    <div class="leaf f1"></div><div class="leaf f2"></div><div class="leaf f3"></div>
+    <div class="spark s1">✦</div><div class="spark s2">✦</div><div class="spark s3">✧</div><div class="spark s4">✦</div>
   </div>
-  <div class="splash-title">Short Story</div>
-  <div class="splash-tag">Kısa hikâyeler, büyük dersler</div>
+  <div id="splashTitle" class="splash-title">Short Story</div>
+  <div id="splashTag" class="splash-tag">Kısa hikâyeler, büyük dersler</div>
 </div>
 
 <!-- ===== Uygulama ===== -->
@@ -34,19 +36,20 @@
 
   <!-- Ana Sayfa -->
   <section id="vHome" class="view scroll">
-    <header class="apphead"><img src="icon-192.png" alt=""><span>Short Story</span></header>
+    <header class="apphead">
+      <div class="brand"><img src="icon-192.png" alt=""><span>Short Story</span></div>
+      <div class="langsw" role="group" aria-label="Dil / Sprache / Language">
+        <button type="button" data-lang="tr">TR</button><button type="button" data-lang="de">DE</button><button type="button" data-lang="en">EN</button>
+      </div>
+    </header>
+    <p class="greet"><b data-t="hello"></b> <span data-t="greet"></span></p>
     <div id="hero"></div>
 
-    <h3 class="sec">Konular</h3>
-    <div id="catGrid" class="catgrid"></div>
-
-    <div class="sec-row"><h3 class="sec">Shorts</h3><a href="#shorts" class="more">Tümü →</a></div>
+    <div class="sec-row"><h3 class="sec" data-t="shorts"></h3><a href="#shorts" class="more" data-t="all"></a></div>
     <div id="shortRow" class="shortrow"></div>
 
-    <div class="sec-row"><h3 class="sec">Son hikâyeler</h3><a href="#hikayeler" class="more">Tümü →</a></div>
+    <div class="sec-row"><h3 class="sec" data-t="newStories"></h3><a href="#hikayeler" class="more" data-t="all"></a></div>
     <div id="latest" class="list"></div>
-
-    <a href="#yonetici" class="founder">🔑 Kurucu girişi</a>
   </section>
 
   <!-- Shorts -->
@@ -54,39 +57,62 @@
     <div id="shortFeed" class="shortfeed"></div>
   </section>
 
-  <!-- Hikâyeler (blog) -->
+  <!-- Hikâyeler -->
   <section id="vStories" class="view scroll" hidden>
-    <header class="apphead"><span>Hikâyeler</span></header>
-    <nav id="chips" class="chips" aria-label="Konular"></nav>
+    <header class="pagehead"><h2 data-t="stories"></h2></header>
     <div id="storyList" class="list"></div>
   </section>
 
   <!-- Okuma sayfası -->
   <section id="vRead" class="view scroll reader" hidden>
-    <div class="readbar"><button id="readBack" type="button" class="ghost">← Geri</button><button id="readShare" type="button" class="ghost">🔗 Paylaş</button></div>
+    <div class="readbar"><button id="readBack" type="button" class="soft" data-t="back"></button><button id="readShare" type="button" class="soft" data-t="share"></button></div>
     <article id="article"></article>
+  </section>
+
+  <!-- Ayarlar -->
+  <section id="vSettings" class="view scroll" hidden>
+    <header class="pagehead"><h2 data-t="settings"></h2></header>
+    <div class="set">
+      <h4 data-t="language"></h4>
+      <div id="langBig" class="langbig">
+        <button type="button" data-lang="tr"><span>🇹🇷</span>Türkçe</button>
+        <button type="button" data-lang="de"><span>🇩🇪</span>Deutsch</button>
+        <button type="button" data-lang="en"><span>🇬🇧</span>English</button>
+      </div>
+    </div>
+    <div class="set">
+      <h4 data-t="install"></h4>
+      <p class="hint" data-t="installHow"></p>
+    </div>
+    <div class="set">
+      <h4 data-t="about"></h4>
+      <p class="hint" data-t="aboutText"></p>
+      <p id="version" class="version">Short Story · 2.0</p>
+    </div>
   </section>
 
   <!-- Alt menü -->
   <nav id="tabbar" class="tabbar" aria-label="Menü">
-    <a href="#" data-tab="home"><span class="i">🏠</span><span>Ana Sayfa</span></a>
-    <a href="#shorts" data-tab="shorts"><span class="i">▶️</span><span>Shorts</span></a>
-    <a href="#hikayeler" data-tab="stories"><span class="i">📖</span><span>Hikâyeler</span></a>
+    <a href="#" data-tab="home"><span class="i">🏠</span><span data-t="home"></span></a>
+    <a href="#shorts" data-tab="shorts"><span class="i">▶️</span><span data-t="shorts"></span></a>
+    <a href="#hikayeler" data-tab="stories"><span class="i">📖</span><span data-t="stories"></span></a>
+    <a href="#ayarlar" data-tab="settings"><span class="i">⚙️</span><span data-t="settings"></span></a>
   </nav>
 
   <div id="installTip" class="install" hidden>
     <span id="installText"></span>
-    <button id="installBtn" type="button" hidden>Ekle</button>
-    <button id="installClose" type="button" class="x" aria-label="Kapat">✕</button>
+    <button id="installBtn" type="button" hidden>OK</button>
+    <button id="installClose" type="button" class="x" aria-label="✕">✕</button>
   </div>
 </div>
 
-<!-- ===== Kurucu (yönetici) ===== -->
+<!-- ===== Kurucu stüdyosu (gizli, sadece #yonetici ile) ===== -->
 <div id="admin" class="admin" hidden>
   <div class="admin-inner">
     <div class="admin-head">
       <a href="#" class="back">← Uygulamaya dön</a>
-      <h2>Kurucu paneli</h2>
+      <div class="badge">🔒 Sadece kurucu</div>
+      <h2>Kurucu stüdyosu</h2>
     </div>
 
     <section id="loginBox" class="card">
@@ -115,12 +141,12 @@
         <input id="fTitle" type="text" maxlength="80" placeholder="Başlık">
       </label>
       <div class="two">
-        <label class="field">Konu
+        <label class="field">Konu <span class="opt">(kullanıcı hikâye bilgisinde görür)</span>
           <select id="fCat"></select>
         </label>
         <label class="field">Dil
           <select id="fLang">
-            <option value="tr">Türkçe</option><option value="de">Deutsch</option><option value="en">English</option><option value="ar">العربية</option>
+            <option value="tr">Türkçe</option><option value="de">Deutsch</option><option value="en">English</option>
           </select>
         </label>
       </div>
@@ -155,6 +181,6 @@
   </div>
 </div>
 
-<script src="app.js?v=2"></script>
+<script src="app.js?v=3"></script>
 </body>
 </html>

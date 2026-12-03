@@ -1,5 +1,5 @@
 // Short Story — çevrimdışı açılış için basit önbellek
-var CACHE = "short-story-v2";
+var CACHE = "short-story-v3";
 var SHELL = ["./", "index.html", "style.css", "app.js", "manifest.webmanifest", "icon-192.png", "icon-512.png", "apple-touch-icon.png"];
 
 self.addEventListener("install", function (e) {
