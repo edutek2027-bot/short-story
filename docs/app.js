@@ -74,12 +74,12 @@
   var splash = $("splash");
   (function () {
     var title = $("splashTitle"), txt = title.textContent; title.textContent = "";
-    for (var i = 0; i < txt.length; i++) { var sp = el("span", "", txt[i] === " " ? " " : txt[i]); sp.style.animationDelay = (2.0 + i * 0.07) + "s"; title.appendChild(sp); }
+    for (var i = 0; i < txt.length; i++) { var sp = el("span", "", txt[i] === " " ? " " : txt[i]); sp.style.animationDelay = (0.9 + i * 0.07) + "s"; title.appendChild(sp); }
     $("splashTag").textContent = t("tag");
   })();
   function hideSplash() { if (splash.classList.contains("done")) return; splash.classList.add("done"); setTimeout(function () { splash.hidden = true; }, 650); }
   splash.addEventListener("click", hideSplash);
-  setTimeout(hideSplash, window.matchMedia("(prefers-reduced-motion: reduce)").matches ? 700 : 3300);
+  setTimeout(hideSplash, window.matchMedia("(prefers-reduced-motion: reduce)").matches ? 700 : 2600);
 
   // =====================================================================
   //  DİL
