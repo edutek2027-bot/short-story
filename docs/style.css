@@ -7,7 +7,7 @@
   --display: "Fraunces", Georgia, serif;
   --read: "Literata", Georgia, "Times New Roman", serif;
   --ui: "Nunito", system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
-  --tabh: 66px;
+  --tabh: 0px;
   color-scheme: light;
 }
 * { box-sizing: border-box; }
@@ -247,3 +247,15 @@ body.studio { overflow: auto; background: #0f1a14; }
 .hint { margin: 0; color: var(--muted); font-size: 14px; line-height: 1.55; }
 
 #vHome { padding-bottom: 10px; }
+
+/* Alt menü yok: başlıkta ayarlar, sayfalarda geri */
+.headr { display: flex; align-items: center; gap: 8px; }
+.gear { width: 36px; height: 36px; display: grid; place-items: center; border-radius: 50%; background: var(--panel2); text-decoration: none; font-size: 17px; }
+.backlink { display: inline-block; margin-top: 8px; font-size: 14px; font-weight: 800; text-decoration: none; }
+.pagehead h2 { margin-top: 6px; }
+.view.scroll { padding-bottom: calc(18px + env(safe-area-inset-bottom, 0px)); }
+.sback { position: absolute; z-index: 10; left: max(12px, env(safe-area-inset-left, 0px)); top: calc(22px + env(safe-area-inset-top, 0px)); width: 40px; height: 40px; border-radius: 50%;
+  display: grid; place-items: center; background: rgba(255,255,255,.25); backdrop-filter: blur(6px); color: #fff; font-size: 20px; font-weight: 800; text-decoration: none; }
+.short .bars { left: 62px; }
+.short .head { padding-left: 60px; padding-right: 60px; }
+.short .acts { padding-bottom: calc(16px + env(safe-area-inset-bottom, 0px)); }

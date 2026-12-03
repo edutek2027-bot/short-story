@@ -15,7 +15,7 @@
 <meta name="apple-mobile-web-app-title" content="Stories">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,600;9..144,800&family=Literata:opsz,wght@7..72,400;7..72,700&family=Nunito:wght@500;700;800&display=swap">
-<link rel="stylesheet" href="style.css?v=9">
+<link rel="stylesheet" href="style.css?v=10">
 </head>
 <body>
 
@@ -36,27 +36,31 @@
   <section id="vHome" class="view scroll">
     <header class="apphead">
       <div class="brand"><img src="logo.png?v=2" alt=""><span>Stories</span></div>
+      <div class="headr">
       <div class="langsw" role="group" aria-label="Dil / Sprache / Language">
         <button type="button" data-lang="tr">TR</button><button type="button" data-lang="de">DE</button><button type="button" data-lang="en">EN</button>
+      </div>
+      <a href="#ayarlar" class="gear" aria-label="⚙️">⚙️</a>
       </div>
     </header>
     <div id="hero"></div>
 
-    <div class="sec-row"><h3 class="sec" data-t="shorts"></h3><a href="#shorts" class="more" data-t="all"></a></div>
-    <div id="shortRow" class="shortrow"></div>
-
     <div class="sec-row"><h3 class="sec" data-t="newStories"></h3><a href="#hikayeler" class="more" data-t="all"></a></div>
     <div id="latest" class="list"></div>
+
+    <div class="sec-row"><h3 class="sec" data-t="shorts"></h3><a href="#shorts" class="more" data-t="all"></a></div>
+    <div id="shortRow" class="shortrow"></div>
   </section>
 
   <!-- Shorts -->
   <section id="vShorts" class="view shorts" hidden>
+    <a href="#" class="sback" aria-label="←">←</a>
     <div id="shortFeed" class="shortfeed"></div>
   </section>
 
   <!-- Hikâyeler -->
   <section id="vStories" class="view scroll" hidden>
-    <header class="pagehead"><h2 data-t="stories"></h2></header>
+    <header class="pagehead"><a href="#" class="backlink" data-t="back"></a><h2 data-t="stories"></h2></header>
     <div id="storyList" class="list"></div>
   </section>
 
@@ -68,7 +72,7 @@
 
   <!-- Ayarlar -->
   <section id="vSettings" class="view scroll" hidden>
-    <header class="pagehead"><h2 data-t="settings"></h2></header>
+    <header class="pagehead"><a href="#" class="backlink" data-t="back"></a><h2 data-t="settings"></h2></header>
     <div class="set">
       <h4 data-t="language"></h4>
       <div id="langBig" class="langbig">
@@ -88,13 +92,6 @@
     </div>
   </section>
 
-  <!-- Alt menü -->
-  <nav id="tabbar" class="tabbar" aria-label="Menü">
-    <a href="#" data-tab="home"><span class="i">🏠</span><span data-t="home"></span></a>
-    <a href="#shorts" data-tab="shorts"><span class="i">▶️</span><span data-t="shorts"></span></a>
-    <a href="#hikayeler" data-tab="stories"><span class="i">📖</span><span data-t="stories"></span></a>
-    <a href="#ayarlar" data-tab="settings"><span class="i">⚙️</span><span data-t="settings"></span></a>
-  </nav>
 
   <div id="installTip" class="install" hidden>
     <span id="installText"></span>
@@ -103,6 +100,6 @@
   </div>
 </div>
 
-<script src="app.js?v=9"></script>
+<script src="app.js?v=10"></script>
 </body>
 </html>
